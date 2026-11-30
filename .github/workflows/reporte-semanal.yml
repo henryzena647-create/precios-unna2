@@ -39,6 +39,7 @@ jobs:
           SMTP_PASS: ${{ secrets.SMTP_PASS }}
           ALERTA_EMAIL_FROM: ${{ secrets.ALERTA_EMAIL_FROM }}
           ALERTA_EMAIL_TO: ${{ secrets.ALERTA_EMAIL_TO }}
+          ALERTA_EMAIL_CC: ${{ secrets.ALERTA_EMAIL_CC }}
         run: python reporte_semanal.py
 
       - name: Guardar log del reporte

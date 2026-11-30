@@ -49,6 +49,14 @@ def destinatarios():
     return dest
 
 
+def destinatarios_cc():
+    cc = [x.strip() for x in os.environ.get("ALERTA_EMAIL_CC", "").split(",") if x.strip()]
+    for e in _cfg().get("cc", []):
+        if e and e not in cc:
+            cc.append(e)
+    return cc
+
+
 def webhook_url():
     return (os.environ.get("POWERAUTOMATE_URL", "").strip() or (_cfg().get("webhook_url") or "").strip())
 
@@ -175,11 +183,13 @@ def construir(data):
 
 
 def enviar(asunto, texto, html):
-    dest = destinatarios()
-    if not dest:
-        log("Sin destinatarios (ALERTA_EMAIL_TO / config). Reporte generado, sin enviar.")
+    to = destinatarios()
+    cc = [c for c in destinatarios_cc() if c not in to]
+    if not to and not cc:
+        log("Sin destinatarios (ALERTA_EMAIL_TO / ALERTA_EMAIL_CC / config). Reporte generado, sin enviar.")
         print("\n" + texto)
         return
+    etiqueta = f"PARA {', '.join(to) or '—'}" + (f"  CC {', '.join(cc)}" if cc else "")
     # 1) Power Automate
     url = webhook_url()
     if url and requests:
@@ -188,9 +198,10 @@ def enviar(asunto, texto, html):
                 "asunto": asunto,
                 "cuerpo": texto,
                 "cuerpo_html": html,
-                "destinatarios": ";".join(dest),
+                "destinatarios": ";".join(to),
+                "cc": ";".join(cc),
             }, timeout=30)
-            log(f"Enviado por Power Automate a {', '.join(dest)}")
+            log(f"Enviado por Power Automate · {etiqueta}")
             return
         except Exception as e:
             log(f"Power Automate falló ({e}); intento SMTP.")
@@ -202,7 +213,8 @@ def enviar(asunto, texto, html):
         msg = EmailMessage()
         msg["Subject"] = asunto
         msg["From"] = ALERTA_FROM
-        msg["To"] = ", ".join(dest)
+        if to: msg["To"] = ", ".join(to)
+        if cc: msg["Cc"] = ", ".join(cc)
         msg.set_content(texto)
         msg.add_alternative(html, subtype="html")
         ctx = ssl.create_default_context()
@@ -212,7 +224,7 @@ def enviar(asunto, texto, html):
         else:
             with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as s:
                 s.starttls(context=ctx); s.login(SMTP_USER, SMTP_PASS); s.send_message(msg)
-        log(f"Correo enviado a {', '.join(dest)}")
+        log(f"Correo enviado · {etiqueta}")
     except Exception as e:
         log(f"No se pudo enviar el correo: {e}")
 
