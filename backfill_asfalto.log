@@ -1,0 +1,40 @@
+=== TEXTO (primeras 2500 chars) ===
+PETROLEOS DEL PERU - PETROPERU S.A.
+GERENCIA PLANEAMIENTO Y GESTIÓN
+LISTA DE PRECIOS DE ASFALTOS
+LISTA N°: ASFA-07-2025
+VIGENTE DESDE: 27-May-25
+PRECIOS EX - PLANTA TALARA
+Cemento Asfáltico - Sólido de Pavimentación Asfalto Líquido de Pavimentación
+Despachos PEN 40/50 AL 120/150 (*) RC-250
+Código: 63, 64, 65, 66 y 67 Código: 60
+Carros Cisterna 12.10 Soles/Galón + IGV 12.82 Soles/Galón + IGV
+Cilindro (55 galones) 12.15 Soles/Galón + IGV 12.87 Soles/Galón + IGV
+PRECIOS EX - PLANTA CONCHAN
+Cemento Asfáltico - Sólido de Pavimentación Cemento Asfáltico - Sólido de Pavimentación Cemento Asfáltico - Sólido de Pavimentación
+Despachos PEN 10/20 PEN 20/30 PEN 40/50 AL 120/150 (*)
+Código: 61 Código: 62 Código: 63, 64, 65, 66 y 67
+Carros Cisterna 12.39 Soles/Galón + IGV 12.39 Soles/Galón + IGV 12.10 Soles/Galón + IGV
+Cilindro (55 galones) 12.45 Soles/Galón + IGV 12.45 Soles/Galón + IGV 12.15 Soles/Galón + IGV
+Asfalto Líquido de Pavimentación Asfalto Líquido de Pavimentación Asfalto Líquido de Pavimentación
+Despachos RC-70 RC-250 MC-30
+Código : 59 Código: 60 Código: 57
+Carros Cisterna 12.78 Soles/Galón + IGV 12.82 Soles/Galón + IGV 13.74 Soles/Galón + IGV
+Cilindro (55 galones) 12.83 Soles/Galón + IGV 12.87 Soles/Galón + IGV 13.79 Soles/Galón + IGV
+Asfalto Líquido de Pavimentación
+Despachos MC-70
+Código: 58
+Carros Cisterna 13.61 Soles/Galón + IGV
+Cilindro (55 galones) 13.66 Soles/Galón + IGV
+PRECIOS EX - PLANTA MOLLENDO
+Asfalto Líquido de Pavimentación
+Despachos RC-250
+Código: 60 EFECTO FACTOR TÉRMICO
+Carros Cisterna 12.91 Soles/Galón + IGV (Consultar con representantes de Ventas)
+Cilindro (55 galones) 12.96 Soles/Galón + IGV
+ANULA LISTA: ASFA-06-2025
+(*) Sólo está disponible en Terminal Conchán. DE FECHA: 18.03.2025
+
+=== PRECIOS Soles/Galón === ['12.10', '12.82', '12.15', '12.87', '12.39', '12.39', '12.10', '12.45', '12.45', '12.15', '12.78', '12.82', '13.74', '12.83', '12.87', '13.79', '13.61', '13.66', '12.91', '12.96']
+=== PEN candidato === 12.1
+=== historico.json actualizado con ene/feb = 12.1
