@@ -1,0 +1,54 @@
+name: Reporte semanal (lunes)
+
+on:
+  schedule:
+    # Lunes 13:00 UTC = 08:00 Perú (después de la corrida de las 7am que refresca data.json)
+    - cron: "0 13 * * 1"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: reporte-semanal
+  cancel-in-progress: false
+
+jobs:
+  reporte:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Clonar repo
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests
+
+      - name: Enviar reporte semanal
+        env:
+          POWERAUTOMATE_URL: ${{ secrets.POWERAUTOMATE_URL }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          ALERTA_EMAIL_FROM: ${{ secrets.ALERTA_EMAIL_FROM }}
+          ALERTA_EMAIL_TO: ${{ secrets.ALERTA_EMAIL_TO }}
+        run: python reporte_semanal.py
+
+      - name: Guardar log del reporte
+        run: |
+          git config user.name "precios-bot"
+          git config user.email "precios-bot@users.noreply.github.com"
+          git add reporte_semanal.log 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "Sin cambios en el log."
+          else
+            git commit -m "Reporte semanal enviado $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git push
+          fi
