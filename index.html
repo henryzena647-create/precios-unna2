@@ -167,14 +167,17 @@
   <!-- TAB TENDENCIA (+ PROYECCION) -->
   <div class="tab" id="tab-tendencia">
     <section>
-      <div class="sec-head"><span class="num">03</span><h2>Tendencia de precios de lista</h2><span class="meta">Se extiende con cada actualización</span></div>
+      <div class="sec-head"><span class="num">03</span><h2>Tendencia y proyección</h2><span class="meta">Se extiende con cada actualización</span></div>
+      <p class="note" style="font-size:13px">Los tres gráficos comparten la <b>misma línea de tiempo</b> y el <b>mismo corte de proyección</b>, por lo que los precios y las proyecciones calzan entre sí. Arriba el <b>Brent</b> (crudo de referencia, EIA · RBRTE); debajo el <b>cemento asfáltico</b> y el <b>diésel</b>, cada uno con Petroperú y Repsol. Trazo continuo = realidad (cada cambio queda mapeado); trazo punteado = proyección a 6 meses por traslado del Brent.</p>
+      <div class="kpis" id="proy-kpis" style="margin-bottom:14px"></div>
       <div class="chart-card"><div class="legend" id="tl-legend"></div><div id="tl-chart"></div></div>
     </section>
     <section>
-      <div class="sec-head"><span class="num">04</span><h2>Proyección del Brent — 6 meses</h2></div>
-      <p class="note" style="font-size:13px">Una sola línea: el <b>Brent real</b> (trazo continuo, cierre mensual EIA · serie RBRTE) y su <b>proyección a 6 meses</b> (trazo punteado), anclada al último dato real y recalibrada con cada actualización según el STEO de la EIA y los factores de riesgo. Es el crudo de referencia que mueve el diésel y el asfalto de arriba.</p>
-      <div class="kpis" id="proy-kpis" style="margin-bottom:14px"></div>
-      <div class="chart-card"><div class="legend" id="proy-legend"></div><div id="proy-chart"></div></div>
+      <div class="sec-head"><span class="num">04</span><h2>Cómo se calcula la proyección</h2></div>
+      <p class="note" style="font-size:13px">No es un pronóstico de mercado: es un <b>escenario de planificación</b> que traslada de forma <b>parcial</b> la variación esperada del Brent al precio de lista local. El Brent se proyecta con el STEO de la EIA; de ahí, cada producto se mueve una fracción de ese cambio.</p>
+      <div id="proy-formula" style="margin:10px 0;padding:12px 14px;background:#0F1620;border:1px solid #26313E;border-radius:10px;font-family:'DM Mono',ui-monospace,monospace;font-size:13px;color:#EAEFF4;text-align:center">Precio proyectado = Precio actual × [ 1 + <b style="color:#E9A020">e</b> × ( Brent proyectado ÷ Brent actual − 1 ) ]</div>
+      <table id="tblMetodo"></table>
+      <div class="note"><b>e = elasticidad</b>: cuánto del cambio porcentual del Brent se traslada al precio de lista local; el resto lo amortiguan ISC, IGV, margen y flete. <b>No es un supuesto:</b> se <b>calibra con la data real acumulada</b> (regresión ln-ln del precio local vs. el Brent mensual; el R² indica el ajuste) y se recalcula en cada corrida. El asfalto traslada menos que el diésel por ser un residual pesado y más estable. <span id="calibInfo"></span></div>
     </section>
     <section>
       <div class="sec-head"><span class="num">05</span><h2>Factores que mueven el precio</h2></div>
@@ -243,7 +246,7 @@ const DATA = {
   ]},
   proyeccion:{
     brent_spot:null, brent_fecha:null,
-    brent_hist:[], brent_proj:[], diesel_proj:[], asfalto_proj:[]
+    corte:null, brent_hist:[], brent_proj:[], diesel_proj:[], asfalto_proj:[], diesel_repsol_proj:[], asfalto_repsol_proj:[]
   },
   alertas:{ destinatarios:[], webhook_url:"" }
 };
@@ -323,118 +326,110 @@ function lineChart(el, series, opts){
   el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
 }
 const COL_PETRO="#E9A020", COL_REPSOL="#4A90D9";   // color fijo por proveedor
-function trendPanel(title, series, tMin, tMax){
-  const mm=["ene","feb","mar","abr","may","jun","jul","ago","set","oct","nov","dic"];
-  const W=920,H=214,padL=48,padR=112,padT=32,padB=28;
+const MM3=["ene","feb","mar","abr","may","jun","jul","ago","set","oct","nov","dic"];
+/* Panel unificado: mismo diseño para Brent, cemento y diésel. corteTs = frontera realidad/proyección común a los 3. */
+function panelChart(title, series, tMin, tMax, corteTs, unit){
+  const W=920,H=198,padL=60,padR=130,padT=30,padB=26;
+  const axF = unit==='usd' ? (v=>'US$ '+Math.round(v)) : (v=>'S/ '+Math.round(v));
+  const lbF = unit==='usd' ? (v=>'US$ '+v.toFixed(2)) : (v=>'S/ '+v.toFixed(2));
   const pts=series.flatMap(s=>s.puntos);
   if(pts.length===0) return `<div style="color:#9FB0C0;font-size:12px;padding:8px">${title}: sin datos todavía.</div>`;
   let vMin=Math.min(...pts.map(p=>p.valor)), vMax=Math.max(...pts.map(p=>p.valor));
-  const vpad=Math.max((vMax-vMin)*0.22,0.4); vMin=Math.floor(vMin-vpad); vMax=Math.ceil(vMax+vpad);
+  const vpad=Math.max((vMax-vMin)*0.22, unit==='usd'?2:0.4); vMin=Math.floor(vMin-vpad); vMax=Math.ceil(vMax+vpad);
   const X=t=>padL+((t-tMin)/((tMax-tMin)||1))*(W-padL-padR);
   const Y=v=>padT+(1-(v-vMin)/((vMax-vMin)||1))*(H-padT-padB);
   let g=`<text x="${padL}" y="17" fill="#EAEFF4" font-size="13" font-weight="700" font-family="Archivo,sans-serif">${title}</text>`;
-  // zona de proyección: desde el último dato real hasta el final (une la proyección al histórico)
-  const realPts=series.filter(s=>!s.dash).flatMap(s=>s.puntos);
-  const realMax=realPts.length?Math.max(...realPts.map(p=>Date.parse(p.fecha))):tMax;
-  const hasProj=series.some(s=>s.dash && s.puntos.length>1);
-  if(hasProj && realMax<tMax){ const xb=X(realMax);
+  // zona de proyección desde el CORTE común (misma frontera en los 3 gráficos)
+  if(corteTs && corteTs>tMin && corteTs<tMax){ const xb=X(corteTs);
     g+=`<rect x="${xb}" y="${padT}" width="${W-padR-xb}" height="${H-padT-padB}" fill="${COL_PETRO}" opacity="0.06"/>`;
     g+=`<line x1="${xb}" y1="${padT}" x2="${xb}" y2="${H-padB}" stroke="${COL_PETRO}" stroke-width="1" stroke-dasharray="3 3" opacity="0.55"/>`;
     g+=`<text x="${xb+5}" y="${padT+11}" fill="${COL_PETRO}" font-size="9.5" font-weight="700">proyección →</text>`; }
   for(let k=0;k<=3;k++){ const v=vMin+(vMax-vMin)*k/3, y=Y(v);
     g+=`<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#26313E"/>`;
-    g+=`<text x="${padL-8}" y="${y+4}" fill="#8698A8" font-size="10.5" text-anchor="end">${S0(v)}</text>`; }
-  const nt=5;
-  for(let k=0;k<=nt;k++){ const t=tMin+(tMax-tMin)*k/nt, x=X(t), d=new Date(t);
-    g+=`<text x="${x}" y="${H-10}" fill="#8698A8" font-size="10" text-anchor="middle">${mm[d.getUTCMonth()]} ${String(d.getUTCFullYear()).slice(2)}</text>`; }
+    g+=`<text x="${padL-8}" y="${y+4}" fill="#8698A8" font-size="10.5" text-anchor="end">${axF(v)}</text>`; }
+  // eje X: TODOS los meses, abreviados; el año solo en enero y en el primer tick
+  { let cur=Date.UTC(new Date(tMin).getUTCFullYear(), new Date(tMin).getUTCMonth(), 1), first=true, lastX=-99;
+    while(cur<=tMax){ const d=new Date(cur), x=X(cur);
+      if(x>=padL-2 && x<=W-padR+2 && x-lastX>=30){
+        const yr=(d.getUTCMonth()===0||first)?` ${String(d.getUTCFullYear()).slice(2)}`:'';
+        const bold=(d.getUTCMonth()===0)?' font-weight="700"':'';
+        g+=`<text x="${x}" y="${H-9}" fill="#8698A8" font-size="9"${bold} text-anchor="middle">${MM3[d.getUTCMonth()]}${yr}</text>`;
+        lastX=x; first=false;
+      }
+      cur=Date.UTC(d.getUTCFullYear(), d.getUTCMonth()+1, 1);
+    } }
   const labs=[];
   series.forEach(s=>{
     const dense=s.puntos.length>14;
+    const w = s.w!=null ? s.w : (s.dash?2:2.6);
+    const op = s.op!=null ? s.op : (s.dash?0.82:1);
     if(s.puntos.length>1){ const d=s.puntos.map(p=>`${X(Date.parse(p.fecha))},${Y(p.valor)}`).join(" ");
-      g+=`<polyline points="${d}" fill="none" stroke="${s.color}" stroke-width="${s.dash?2:2.6}" stroke-linejoin="round" stroke-linecap="round" ${s.dash?'stroke-dasharray="6 4" opacity="0.8"':''}/>`; }
-    s.puntos.forEach((p,i)=>{ const x=X(Date.parse(p.fecha)), y=Y(p.valor), isLast=i===s.puntos.length-1;
-      if(s.dash){ if(isLast) g+=`<circle cx="${x}" cy="${y}" r="3" fill="none" stroke="${s.color}" stroke-width="1.6"/>`; }
-      else if(!dense||isLast) g+=`<circle cx="${x}" cy="${y}" r="${isLast?4:3.2}" fill="${s.color}" stroke="#10161F" stroke-width="1.2"/>`; });
+      g+=`<polyline points="${d}" fill="none" stroke="${s.color}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" ${s.dash?'stroke-dasharray="6 4"':''} opacity="${op}"/>`; }
+    // solo un marcador: el del precio ACTUAL (último punto). Las líneas van sin puntos.
+    const lpt=s.puntos[s.puntos.length-1];
+    if(lpt){ const x=X(Date.parse(lpt.fecha)), y=Y(lpt.valor);
+      if(s.dash) g+=`<circle cx="${x}" cy="${y}" r="3.2" fill="none" stroke="${s.color}" stroke-width="1.6"/>`;
+      else g+=`<circle cx="${x}" cy="${y}" r="4.2" fill="${s.color}" stroke="#10161F" stroke-width="1.3" opacity="${op}"/>`; }
     const lp=s.puntos[s.puntos.length-1];
-    if(lp) labs.push({y:Y(lp.valor), color:s.color, txt:`${s.short} ${S(lp.valor)}`});
+    if(lp) labs.push({y:Y(lp.valor), color:s.color, txt:`${s.short} ${lbF(lp.valor)}`});
   });
   labs.sort((a,b)=>a.y-b.y);
-  for(let i=1;i<labs.length;i++){ if(labs[i].y-labs[i-1].y<13) labs[i].y=labs[i-1].y+13; }
-  labs.forEach(l=>{ g+=`<text x="${W-padR+8}" y="${l.y+4}" fill="${l.color}" font-size="10.5" font-weight="700">${l.txt}</text>`; });
+  for(let i=1;i<labs.length;i++){ if(labs[i].y-labs[i-1].y<12.5) labs[i].y=labs[i-1].y+12.5; }
+  labs.forEach(l=>{ g+=`<text x="${W-padR+8}" y="${l.y+4}" fill="${l.color}" font-size="10" font-weight="700">${l.txt}</text>`; });
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
 }
+const COL_UNI="#35C2A4";   // color de UNIFICACIÓN cuando Petroperú y Repsol coinciden
 function renderTendencia(){
   const tl=state.timeline, py=state.proyeccion||{};
   const srt=a=>(a||[]).slice().sort((x,y)=>Date.parse(x.fecha)-Date.parse(y.fecha));
-  const byClave=k=>{ const s=tl.series.find(x=>x.clave===k); return s?srt(s.puntos):[]; };
-  // color = proveedor (ámbar Petroperú / azul Repsol); panel = producto
-  const diesel=[
-    {short:"Petroperú", color:COL_PETRO, puntos:byClave('diesel_petroperu')},
-    {short:"Repsol",    color:COL_REPSOL, puntos:byClave('diesel_repsol')},
-  ];
-  const dproj=srt(py.diesel_proj);
-  if(dproj.length>1) diesel.push({short:"Proy.", color:COL_PETRO, dash:true, puntos:dproj});
-  const asf=[
-    {short:"Petroperú", color:COL_PETRO, puntos:byClave('asfalto_petroperu')},
-    {short:"Repsol",    color:COL_REPSOL, puntos:byClave('asfalto_repsol')},
-  ];
-  const aproj=srt(py.asfalto_proj);
-  if(aproj.length>1) asf.push({short:"Proy.", color:COL_PETRO, dash:true, puntos:aproj});
-  // convención de color (una sola vez)
-  $('tl-legend').innerHTML=
-    `<div class="it"><span class="sw" style="background:${COL_PETRO}"></span>Petroperú</div>`+
-    `<div class="it"><span class="sw" style="background:${COL_REPSOL}"></span>Repsol</div>`+
-    `<div class="it"><span class="sw" style="background:${COL_PETRO};opacity:.6;border-bottom:2px dashed ${COL_PETRO}"></span>Proyección (punteado)</div>`;
-  const all=[...diesel,...asf].flatMap(s=>s.puntos);
+  const corte=py.corte||null, corteTs=corte?Date.parse(corte):null;
+  const TMIN=Date.UTC(2026,0,1);   // todos los gráficos arrancan en enero 2026
+  const clip=a=>srt(a).filter(p=>Date.parse(p.fecha)>=TMIN);
+  // arrastra el ÚLTIMO precio real (la "foto") hasta hoy en trazo continuo (precio vigente)
+  const carry=a=>{ const p=clip(a); if(!p.length||!corte) return p;
+    return Date.parse(p[p.length-1].fecha)<corteTs ? p.concat([{fecha:corte, valor:p[p.length-1].valor}]) : p; };
+  const byClave=k=>{ const s=tl.series.find(x=>x.clave===k); return s?carry(s.puntos):[]; };
+  const REF=2.8, CMP=1.7, OPC=0.9;
+  const sameLvl=(a,b)=>a.length&&b.length&&Math.abs(a[a.length-1].valor-b[b.length-1].valor)<=0.15;
+  let hayRepsol=false, hayUni=false;
+  // construye un producto: si PP≈RE -> UNA línea unificada (color teal); si no, ambas
+  function producto(ppKey, reKey, proj){
+    const pp=byClave(ppKey), re=byClave(reKey), pr=srt(proj);
+    const out=[];
+    if(sameLvl(pp,re)){ hayUni=true;
+      out.push({short:"Ambos", color:COL_UNI, w:REF, puntos:pp});
+      if(pr.length>1) out.push({short:"Proy.", color:COL_UNI, dash:true, puntos:pr});
+    } else { hayRepsol=true;
+      out.push({short:"Petroperú", color:COL_PETRO,  w:REF, puntos:pp});
+      out.push({short:"Repsol",    color:COL_REPSOL, w:CMP, op:OPC, puntos:re});
+      if(pr.length>1) out.push({short:"Proy.", color:COL_PETRO, dash:true, puntos:pr});
+    }
+    return out;
+  }
+  // 1) BRENT (crudo de referencia)
+  const brent=[{short:"Brent", color:COL_PETRO, w:REF, puntos:carry(py.brent_hist)}];
+  const bp=srt(py.brent_proj).filter(p=>Date.parse(p.fecha)>=TMIN); if(bp.length>1) brent.push({short:"Proy.", color:COL_PETRO, dash:true, puntos:bp});
+  // 2) CEMENTO ASFÁLTICO  3) DIÉSEL
+  const asf=producto('asfalto_petroperu','asfalto_repsol', py.asfalto_proj);
+  const diesel=producto('diesel_petroperu','diesel_repsol', py.diesel_proj);
+  // leyenda según lo que se muestra
+  let leg=`<div class="it"><span class="sw" style="background:${COL_PETRO}"></span>Petroperú / Brent</div>`;
+  if(hayRepsol) leg+=`<div class="it"><span class="sw" style="background:${COL_REPSOL}"></span>Repsol</div>`;
+  if(hayUni)    leg+=`<div class="it"><span class="sw" style="background:${COL_UNI}"></span>Ambos (Petroperú = Repsol)</div>`;
+  leg+=`<div class="it"><span class="sw" style="background:#8EA0B2;opacity:.8;border-bottom:2px dashed #8EA0B2"></span>Proyección (punteado)</div>`;
+  $('tl-legend').innerHTML=leg;
+  // línea de tiempo única: enero 2026 -> fin de proyección
+  const all=[...brent,...asf,...diesel].flatMap(s=>s.puntos);
   const el=$('tl-chart');
   if(all.length===0){ el.innerHTML='<div style="color:#9FB0C0;font-size:12px;padding:8px">Sin datos todavía.</div>'; return; }
-  let tMin=Math.min(...all.map(p=>Date.parse(p.fecha))), tMax=Math.max(...all.map(p=>Date.parse(p.fecha)));
-  if(tMin===tMax){ tMin-=15*864e5; tMax+=15*864e5; }
-  el.innerHTML = trendPanel("Diésel B5 UV S-50 · S/ galón", diesel, tMin, tMax)
-    + '<div style="height:12px"></div>'
-    + trendPanel("Cemento asfáltico · S/ galón", asf, tMin, tMax);
+  let tMin=TMIN, tMax=Math.max(...all.map(p=>Date.parse(p.fecha)));
+  const gap='<div style="height:14px"></div>';
+  el.innerHTML = panelChart("Crudo Brent · US$/bbl", brent, tMin, tMax, corteTs, 'usd')
+    + gap + panelChart("Cemento asfáltico · S/ galón", asf, tMin, tMax, corteTs, 'soles')
+    + gap + panelChart("Diésel B5 UV S-50 · S/ galón", diesel, tMin, tMax, corteTs, 'soles');
 }
 
-/* ===================== PROYECCION ===================== */
-/* Una sola línea = realidad (Brent mensual, trazo continuo) + proyección 6 meses (trazo punteado) */
-function brentChart(el, hist, proj){
-  const H=(hist||[]).slice().sort((a,b)=>Date.parse(a.fecha)-Date.parse(b.fecha));
-  const P=(proj||[]).slice().sort((a,b)=>Date.parse(a.fecha)-Date.parse(b.fecha));
-  const all=H.concat(P);
-  if(all.length===0){ el.innerHTML='<div style="color:#9FB0C0;font-size:12px;padding:8px">Sin datos de Brent todavía.</div>'; return; }
-  const W=920,Ht=330,padL=52,padR=66,padT=18,padB=42;
-  const mm=["ene","feb","mar","abr","may","jun","jul","ago","set","oct","nov","dic"];
-  let tMin=Math.min(...all.map(p=>Date.parse(p.fecha))), tMax=Math.max(...all.map(p=>Date.parse(p.fecha)));
-  if(tMin===tMax){ tMin-=30*864e5; tMax+=30*864e5; }
-  let vMin=Math.min(...all.map(p=>p.valor)), vMax=Math.max(...all.map(p=>p.valor));
-  const vpad=Math.max((vMax-vMin)*0.18,2); vMin=Math.floor(vMin-vpad); vMax=Math.ceil(vMax+vpad);
-  const X=t=>padL+((t-tMin)/((tMax-tMin)||1))*(W-padL-padR);
-  const Y=v=>padT+(1-(v-vMin)/((vMax-vMin))||0)*(Ht-padT-padB);
-  let g="";
-  // franja de proyección (futuro) sombreada
-  if(P.length){ const x0=X(Date.parse(P[0].fecha));
-    g+=`<rect x="${x0}" y="${padT}" width="${W-padR-x0}" height="${Ht-padT-padB}" fill="#E9A020" opacity="0.05"/>`;
-    g+=`<line x1="${x0}" y1="${padT}" x2="${x0}" y2="${Ht-padB}" stroke="#E9A020" stroke-width="1" stroke-dasharray="3 3" opacity="0.6"/>`;
-    g+=`<text x="${x0+5}" y="${padT+12}" fill="#E9A020" font-size="10" font-weight="700">proyección →</text>`; }
-  for(let k=0;k<=4;k++){ const v=vMin+(vMax-vMin)*k/4, y=Y(v);
-    g+=`<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#26313E"/>`;
-    g+=`<text x="${padL-8}" y="${y+4}" fill="#8698A8" font-size="11" text-anchor="end">${U(v)}</text>`; }
-  const nt=5;
-  for(let k=0;k<=nt;k++){ const t=tMin+(tMax-tMin)*k/nt, x=X(t), d=new Date(t);
-    g+=`<text x="${x}" y="${Ht-14}" fill="#8698A8" font-size="10.5" text-anchor="middle">${mm[d.getUTCMonth()]} ${String(d.getUTCFullYear()).slice(2)}</text>`; }
-  // realidad (continua)
-  if(H.length>1){ const d=H.map(p=>`${X(Date.parse(p.fecha))},${Y(p.valor)}`).join(" ");
-    g+=`<polyline points="${d}" fill="none" stroke="#E9A020" stroke-width="2.8"/>`; }
-  H.forEach(p=>{ g+=`<circle cx="${X(Date.parse(p.fecha))}" cy="${Y(p.valor)}" r="3" fill="#E9A020"/>`; });
-  // proyección (punteada)
-  if(P.length>1){ const d=P.map(p=>`${X(Date.parse(p.fecha))},${Y(p.valor)}`).join(" ");
-    g+=`<polyline points="${d}" fill="none" stroke="#E9A020" stroke-width="2.4" stroke-dasharray="6 4" opacity="0.9"/>`; }
-  P.forEach((p,i)=>{ if(i===0)return; g+=`<circle cx="${X(Date.parse(p.fecha))}" cy="${Y(p.valor)}" r="2.6" fill="none" stroke="#E9A020" stroke-width="1.6"/>`; });
-  // etiqueta final (realidad y proyección)
-  const lr=H[H.length-1]; if(lr) g+=`<text x="${X(Date.parse(lr.fecha))}" y="${Y(lr.valor)-9}" fill="#EAEFF4" font-size="10.5" font-weight="700" text-anchor="middle">${U(lr.valor)}</text>`;
-  const lp=P[P.length-1]; if(lp) g+=`<text x="${W-padR+6}" y="${Y(lp.valor)+4}" fill="#E9A020" font-size="11.5" font-weight="700" text-anchor="start">${U(lp.valor)}</text>`;
-  el.innerHTML=`<svg viewBox="0 0 ${W} ${Ht}" style="width:100%;height:auto" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
-}
+/* ===================== PROYECCION (KPIs + factores; el gráfico vive en Tendencia) ===================== */
 function renderProyeccion(){
   const p=state.proyeccion;
   const hist=p.brent_hist||[], proj=p.brent_proj||[];
@@ -447,8 +442,24 @@ function renderProyeccion(){
     <div class="kpi"><div class="lab">Último real mensual</div><div class="val">${realLast?U(realLast.valor):'—'}</div><div class="foot">${realLast?fmtMes(realLast.fecha):'cierre de mes'}</div></div>
     <div class="kpi steel"><div class="lab">Proyección 6 meses</div><div class="val">${projLast?U(projLast.valor):'—'}</div><div class="foot">${projLast?fmtMes(projLast.fecha):''}</div></div>
     <div class="kpi steel"><div class="lab">Tendencia esperada</div><div class="val">${tendencia>=0?'▲':'▼'} ${U(Math.abs(tendencia))}</div><div class="foot">${tendencia>=0?'al alza':'a la baja'} en 6 meses</div></div>`;
-  $('proy-legend').innerHTML=`<div class="it"><span class="sw" style="background:#E9A020"></span>Brent real (EIA)</div><div class="it"><span class="sw" style="background:#E9A020;opacity:.6;border-bottom:2px dashed #E9A020"></span>Proyección 6 meses</div>`;
-  brentChart($('proy-chart'), hist, proj);
+  // ----- Cómo se calcula la proyección (datos reales) -----
+  const dj=p.diesel_proj||[], aj=p.asfalto_proj||[], bj=p.brent_proj||[];
+  const tbl=$('tblMetodo');
+  if(tbl && dj.length>1 && aj.length>1 && bj.length>1){
+    const pct=(a,b)=>(a&&b)?((b/a-1)*100):0;
+    const bH=bj[0].valor, bP=bj[bj.length-1].valor, bV=pct(bH,bP);
+    const dH=dj[0].valor, dP=dj[dj.length-1].valor, dV=pct(dH,dP);
+    const aH=aj[0].valor, aP=aj[aj.length-1].valor, aV=pct(aH,aP);
+    const fp=v=>`<span style="color:${v>=0?'#E58C7A':'#7FBF9C'};font-weight:700">${v>=0?'▲':'▼'} ${Math.abs(v).toFixed(1)}%</span>`;
+    const C='style="text-align:center"';
+    tbl.innerHTML=`<thead><tr><th>Variable</th><th>Diésel</th><th>Cemento asfáltico</th></tr></thead><tbody>`+
+      `<tr><td>Brent proyectado (EIA · STEO)</td><td colspan="2" ${C}>US$ ${bH.toFixed(2)} → US$ ${bP.toFixed(2)} · ${fp(bV)}</td></tr>`+
+      `<tr><td>Elasticidad <b>e</b> (calibrada con data real)</td><td ${C}>${p.elas_diesel??'—'}${(p.calib&&p.calib.r2_diesel!=null)?` <span style="color:#8698A8;font-size:11px">· R² ${p.calib.r2_diesel}</span>`:''}</td><td ${C}>${p.elas_asf??'—'}${(p.calib&&p.calib.r2_asf!=null)?` <span style="color:#8698A8;font-size:11px">· R² ${p.calib.r2_asf}</span>`:''}</td></tr>`+
+      `<tr><td>Precio de lista actual</td><td ${C}>S/ ${dH.toFixed(2)}</td><td ${C}>S/ ${aH.toFixed(2)}</td></tr>`+
+      `<tr><td><b>Proyección a 6 meses</b></td><td ${C}><b>S/ ${dP.toFixed(2)}</b> · ${fp(dV)}</td><td ${C}><b>S/ ${aP.toFixed(2)}</b> · ${fp(aV)}</td></tr>`+
+      `</tbody>`;
+  }
+  const ci=$('calibInfo'); if(ci) ci.innerHTML=(p.calib&&p.calib.n)?`Calibrada con <b>${p.calib.n} meses</b> de data real (${(new Date()).getFullYear()}).`:'';
   const fac=[["Política OPEP+","El desmonte gradual de recortes añade barriles al mercado: principal presión a la baja hacia 2027."],["Oferta no-OPEP récord","Producción de EE.UU. en máximos (~13.8 mb/d): colchón bajista estructural."],["Superávit proyectado 2026","EIA e IEA anticipan acumulación de inventarios, consistente con precios más bajos."],["Demanda Asia/China","Recuperación moderada de la demanda; sostiene el precio sin revertir la tendencia."],["Riesgo geopolítico","Tensiones en Medio Oriente y el Estrecho de Ormuz mantienen una prima de riesgo alcista latente."],["Decisiones de la Fed / dólar","Un dólar más débil tiende a sostener el crudo; recortes de tasa son factor alcista moderado."],["Inventarios OCDE","Niveles aún ajustados limitan caídas bruscas pese al superávit esperado."],["Mantenimiento y fletes","Paradas de refinería y costos de flete afectan el precio local por encima del Brent."]];
   $('factores').innerHTML=fac.map(f=>`<li><b>${f[0]}</b>${f[1]}</li>`).join("");
 }

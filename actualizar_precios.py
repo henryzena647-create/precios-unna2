@@ -671,20 +671,80 @@ def assemble(comb_petro, asf_petro, asf_repsol, comb_repsol, brent, prev):
     ajuste = ancla - niveles[0]                                # empata el arranque con el spot
     proj = [{"fecha": f, "valor": round(v + ajuste * (1 - i/len(niveles)), 2)}
             for i, (f, v) in enumerate(zip(fechas_fut, niveles))]
-    proyeccion["brent_proj"] = [{"fecha": ancla_f, "valor": round(ancla, 2)}] + proj
 
-    # Proyección de los precios locales (líneas punteadas en Tendencia) por traslado
-    # PROPORCIONAL del Brent: precio_fut = precio_hoy * (1 + elas * (Brent_fut/Brent_hoy - 1)).
+    # Fecha de CORTE común (hoy): realidad vs proyección. Todas las proyecciones
+    # arrancan en este punto para que CALCEN entre los 3 gráficos.
+    corte = hoy
+    proyeccion["corte"] = corte
+
+    def _bridge(last_f, a, valfn):
+        """Proyección: arranca en el CORTE (hoy) para empalmar con el arrastre del
+        precio vigente, y toma de ahí la trayectoria futura. Así las 3 calzan."""
+        return ([{"fecha": corte, "valor": round(a, 2)}] +
+                [{"fecha": p["fecha"], "valor": round(valfn(p["valor"]), 2)} for p in proj])
+
+    proyeccion["brent_proj"] = _bridge(ancla_f, ancla, lambda bv: bv)
+
+    # ---- Calibración de la elasticidad con DATA REAL (ln-ln mensual, precio local vs Brent) ----
+    def _ols(xs, ys):
+        n = len(xs)
+        if n < 2: return None
+        mx, my = sum(xs)/n, sum(ys)/n
+        sxx = sum((x-mx)**2 for x in xs)
+        if sxx <= 0: return None
+        b = sum((x-mx)*(y-my) for x, y in zip(xs, ys)) / sxx
+        a = my - b*mx
+        sstot = sum((y-my)**2 for y in ys)
+        ssres = sum((y-(a+b*x))**2 for x, y in zip(xs, ys))
+        return b, (1 - ssres/sstot if sstot > 0 else 0.0)
+
+    def _mensual(serie):
+        m = {}
+        for p in sorted(serie, key=lambda q: q["fecha"]):
+            m[p["fecha"][:7]] = p["valor"]      # último dato del mes
+        return m
+
+    def _calibrar(local_key, fallback):
+        import math
+        bm = _mensual(brent.get("hist", []))               # Brent mensual real (EIA)
+        lraw = _mensual(hist.get(local_key, []))
+        if not bm or not lraw:
+            return fallback, None, 0
+        lm, last = {}, None
+        for mm in sorted(bm):                               # arrastra el precio de lista (pegajoso)
+            if mm in lraw: last = lraw[mm]
+            if last is not None: lm[mm] = last
+        com = [mm for mm in sorted(bm) if mm in lm and bm[mm] > 0 and lm[mm] > 0]
+        if len(com) < 4:
+            return fallback, None, len(com)
+        res = _ols([math.log(bm[mm]) for mm in com], [math.log(lm[mm]) for mm in com])
+        if not res:
+            return fallback, None, len(com)
+        e, r2 = res
+        e = max(0.1, min(1.3, e))                           # cota de sensatez
+        if r2 < 0.2:                                        # ajuste débil -> conserva el supuesto
+            return fallback, round(r2, 2), len(com)
+        return round(e, 2), round(r2, 2), len(com)
+
+    ed, r2d, nd = _calibrar("diesel_petroperu",  PROYECCION_BASE["elas_diesel"])
+    ea, r2a, na = _calibrar("asfalto_petroperu", PROYECCION_BASE["elas_asf"])
+    proyeccion["elas_diesel"] = ed
+    proyeccion["elas_asf"]    = ea
+    proyeccion["calib"] = {"n": max(nd, na), "r2_diesel": r2d, "r2_asf": r2a}
+    log(f"[CALIB] diésel e={ed} (R2={r2d}, n={nd}) · asfalto e={ea} (R2={r2a}, n={na})")
+
+    # Proyección de los precios locales por traslado PROPORCIONAL del Brent (elasticidad CALIBRADA):
+    # precio_fut = precio_hoy * (1 + e * (Brent_fut/Brent_hoy - 1)).
     def _proj_local(hist_key, elas):
         serie = hist.get(hist_key, [])
         if not serie or not ancla:
             return []
-        a = serie[-1]["valor"]
-        return ([{"fecha": serie[-1]["fecha"], "valor": a}] +
-                [{"fecha": p["fecha"], "valor": round(a * (1 + elas * (p["valor"]/ancla - 1)), 2)}
-                 for p in proj])
-    proyeccion["diesel_proj"]  = _proj_local("diesel_petroperu", PROYECCION_BASE["elas_diesel"])
-    proyeccion["asfalto_proj"] = _proj_local("asfalto_petroperu", PROYECCION_BASE["elas_asf"])
+        a, lf = serie[-1]["valor"], serie[-1]["fecha"]
+        return _bridge(lf, a, lambda bv: a * (1 + elas * (bv/ancla - 1)))
+    proyeccion["diesel_proj"]         = _proj_local("diesel_petroperu", ed)
+    proyeccion["diesel_repsol_proj"]  = _proj_local("diesel_repsol",    ed)
+    proyeccion["asfalto_proj"]        = _proj_local("asfalto_petroperu", ea)
+    proyeccion["asfalto_repsol_proj"] = _proj_local("asfalto_repsol",    ea)
 
     # destinatarios / URL de Power Automate guardados desde el dashboard
     alertas = load_json(CONFIG_ALERTAS, {"destinatarios": [], "webhook_url": ""})
