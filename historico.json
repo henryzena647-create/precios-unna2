@@ -211,12 +211,20 @@
     {
       "fecha": "2026-11-25",
       "valor": 20.1072
+    },
+    {
+      "fecha": "2026-12-01",
+      "valor": 19.411
     }
   ],
   "diesel_repsol": [
     {
       "fecha": "2026-11-25",
       "valor": 21.6766
+    },
+    {
+      "fecha": "2026-12-01",
+      "valor": 20.9804
     }
   ],
   "asfalto_petroperu": [
