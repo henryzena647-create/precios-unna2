@@ -1,21 +1,21 @@
 {
   "meta": {
-    "fecha_datos": "2026-12-02",
-    "generado": "2026-12-02T10:06"
+    "fecha_datos": "2026-12-03",
+    "generado": "2026-12-03T14:27"
   },
   "combustible": {
     "unidad": "S/ galón · con impuestos (sin FISE ni descuentos) · uso interno S-50",
     "petroperu": {
-      "lista": "COMB-86-2026",
-      "vigente_desde": "2026-12-01",
+      "lista": "COMB-87-2026",
+      "vigente_desde": "2026-12-03",
       "plantas": [
         {
           "planta": "Talara",
           "abastece": "Ruta norte / Canchaque",
           "diesel_uv": 18.4788,
           "diesel_s50": 20.0482,
-          "gasohol_prem": 17.5947,
-          "gasohol_reg": 14.9029,
+          "gasohol_prem": 18.6143,
+          "gasohol_reg": 15.9224,
           "glp_kg": 3.7996
         },
         {
@@ -23,8 +23,8 @@
           "abastece": "Canchaque",
           "diesel_uv": 18.6794,
           "diesel_s50": 20.2488,
-          "gasohol_prem": 17.7986,
-          "gasohol_reg": 15.0176,
+          "gasohol_prem": 18.8182,
+          "gasohol_reg": 16.0371,
           "glp_kg": null
         },
         {
@@ -32,8 +32,8 @@
           "abastece": "Ancón (Lima)",
           "diesel_uv": 19.411,
           "diesel_s50": 20.9804,
-          "gasohol_prem": 16.2311,
-          "gasohol_reg": 15.5019,
+          "gasohol_prem": 17.2507,
+          "gasohol_reg": 16.5214,
           "glp_kg": 2.95
         },
         {
@@ -41,8 +41,8 @@
           "abastece": "Ancón (Lima)",
           "diesel_uv": 19.411,
           "diesel_s50": 20.9804,
-          "gasohol_prem": 16.2311,
-          "gasohol_reg": 15.5019,
+          "gasohol_prem": 17.2507,
+          "gasohol_reg": 16.5214,
           "glp_kg": null
         },
         {
@@ -50,8 +50,8 @@
           "abastece": "Ruta a Puquio",
           "diesel_uv": 19.2812,
           "diesel_s50": 20.8506,
-          "gasohol_prem": 16.4478,
-          "gasohol_reg": 15.7058,
+          "gasohol_prem": 17.4673,
+          "gasohol_reg": 16.7253,
           "glp_kg": null
         },
         {
@@ -59,8 +59,8 @@
           "abastece": "Sur / Abancay–Puquio",
           "diesel_uv": 22.3138,
           "diesel_s50": 23.8832,
-          "gasohol_prem": 16.486,
-          "gasohol_reg": 15.744,
+          "gasohol_prem": 16.8683,
+          "gasohol_reg": 16.1264,
           "glp_kg": null
         },
         {
@@ -68,7 +68,7 @@
           "abastece": "Abancay",
           "diesel_uv": 22.8802,
           "diesel_s50": 24.4496,
-          "gasohol_prem": 16.7636,
+          "gasohol_prem": 17.1459,
           "gasohol_reg": null,
           "glp_kg": null
         }
@@ -512,10 +512,6 @@
     "brent_fecha": "2026-11-24",
     "brent_hist": [
       {
-        "fecha": "2025-11-15",
-        "valor": 63.8
-      },
-      {
         "fecha": "2025-12-15",
         "valor": 62.54
       },
@@ -564,10 +560,10 @@
         "valor": 91.8
       }
     ],
-    "corte": "2026-12-02",
+    "corte": "2026-12-03",
     "brent_proj": [
       {
-        "fecha": "2026-12-02",
+        "fecha": "2026-12-03",
         "valor": 91.8
       },
       {
@@ -596,13 +592,13 @@
       }
     ],
     "calib": {
-      "n": 10,
+      "n": 11,
       "r2_diesel": 0.54,
-      "r2_asf": 0.69
+      "r2_asf": 0.62
     },
     "diesel_proj": [
       {
-        "fecha": "2026-12-02",
+        "fecha": "2026-12-03",
         "valor": 19.41
       },
       {
@@ -632,7 +628,7 @@
     ],
     "diesel_repsol_proj": [
       {
-        "fecha": "2026-12-02",
+        "fecha": "2026-12-03",
         "valor": 20.98
       },
       {
@@ -662,7 +658,7 @@
     ],
     "asfalto_proj": [
       {
-        "fecha": "2026-12-02",
+        "fecha": "2026-12-03",
         "valor": 17.14
       },
       {
@@ -692,7 +688,7 @@
     ],
     "asfalto_repsol_proj": [
       {
-        "fecha": "2026-12-02",
+        "fecha": "2026-12-03",
         "valor": 17.14
       },
       {
