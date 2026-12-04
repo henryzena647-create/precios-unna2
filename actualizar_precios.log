@@ -5321,3 +5321,12 @@ TURBO A-1 | 7.08 |  |  | 7.0800 | 18% | GAL | USD | 8.35440
 2026-12-04T09:28:21  [CALIB] diésel e=0.89 (R2=0.54, n=11) · asfalto e=0.49 (R2=0.62, n=11)
 2026-12-04T09:28:21  OK -> /home/runner/work/precios-unna2/precios-unna2/data.json  (fecha_datos=2026-12-04)
 2026-12-04T09:28:21  Sin cambios de precio respecto a la corrida anterior.
+2026-12-04T20:17:27  Petroperú combustible: https://www.petroperu.com.pe/Storage/tbl_listas_de_precio/fld_1177_Archivo_file/1754-f5Ny8Ve8Eb7Wj0W.pdf
+2026-12-04T20:17:34  Petroperú asfalto: https://www.petroperu.com.pe/Storage/tbl_listas_de_precio/fld_1177_Archivo_file/1737-j1Vg2Wk1Xg7Bo4H.pdf
+2026-12-04T20:17:48  Repsol asfalto: https://www.repsol.pe/content/dam/repsol-paises/pe/asfaltos/Precio%20de%20Lista%20Asfaltos-%20Recosac%20101026.pdf
+2026-12-04T20:18:01  Repsol combustible: diesel_uv=20.9804 gasohol_reg=16.52142 prem=17.25066 glp=2.4072
+2026-12-04T20:18:01  [BRENT] EIA RBRTE spot = 98.28 (2026-12-01)
+2026-12-04T20:18:02  [BRENT] EIA RBRTE mensual: 12 meses (2025-12 → 2026-11)
+2026-12-04T20:18:02  [CALIB] diésel e=0.89 (R2=0.54, n=11) · asfalto e=0.49 (R2=0.62, n=11)
+2026-12-04T20:18:02  OK -> /home/runner/work/precios-unna2/precios-unna2/data.json  (fecha_datos=2026-12-04)
+2026-12-04T20:18:02  Sin cambios de precio respecto a la corrida anterior.

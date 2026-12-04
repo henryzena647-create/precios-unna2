@@ -1,7 +1,7 @@
 {
   "meta": {
     "fecha_datos": "2026-12-04",
-    "generado": "2026-12-04T09:28"
+    "generado": "2026-12-04T20:18"
   },
   "combustible": {
     "unidad": "S/ galón · con impuestos (sin FISE ni descuentos) · uso interno S-50",
@@ -76,7 +76,7 @@
     },
     "repsol": {
       "lista": "PrecioLima (La Pampilla)",
-      "vigente_desde": "2026-12-01",
+      "vigente_desde": "2026-12-04",
       "nota": "Reporte oficial Repsol/RELAPASAA · Lima. Precio de lista con IGV (no incluye recargo FISE).",
       "plantas": [
         {
@@ -84,8 +84,8 @@
           "abastece": "Ancón (Lima)",
           "diesel_uv": 20.9804,
           "diesel_s50": 20.9804,
-          "gasohol_reg": 15.5019,
-          "gasohol_prem": 16.23114,
+          "gasohol_reg": 16.52142,
+          "gasohol_prem": 17.25066,
           "glp_kg": 2.4072
         }
       ]
