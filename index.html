@@ -73,6 +73,12 @@
   .legend{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:6px;font-size:12px;color:#C6D2DD}
   .legend .it{display:flex;align-items:center;gap:7px}
   .legend .sw{width:16px;height:3px;border-radius:2px}
+  .tip-dot{cursor:pointer}
+  .tip-dot:hover{fill:rgba(255,255,255,.18);stroke:#EAEFF4;stroke-width:1.4}
+  #chartTip{position:fixed;z-index:9999;display:none;pointer-events:none;background:#0C1218;border:1px solid #2B3744;border-radius:9px;padding:8px 11px;box-shadow:0 8px 24px rgba(0,0,0,.45);font-family:Inter,system-ui,sans-serif;color:#EAEFF4;min-width:120px}
+  #chartTip .th{font-size:11px;color:#C6D2DD;margin-bottom:2px}
+  #chartTip .tv{font-size:17px;font-weight:800;line-height:1.1}
+  #chartTip .tf{font-size:11px;color:#8EA0B2;margin-top:1px}
 
   .tag{display:inline-block;font-size:10.5px;font-weight:700;padding:2px 9px;border-radius:20px;font-family:'Archivo Narrow',sans-serif;letter-spacing:.05em;text-transform:uppercase}
   .tag.alza{background:#F7E0DA;color:#9A3320}.tag.base{background:#FBEFD6;color:#8A5A08}.tag.baja{background:#DDEEE4;color:#22684A}
@@ -376,6 +382,10 @@ function panelChart(title, series, tMin, tMax, corteTs, unit){
   labs.sort((a,b)=>a.y-b.y);
   for(let i=1;i<labs.length;i++){ if(labs[i].y-labs[i-1].y<12.5) labs[i].y=labs[i-1].y+12.5; }
   labs.forEach(l=>{ g+=`<text x="${W-padR+8}" y="${l.y+4}" fill="${l.color}" font-size="10" font-weight="700">${l.txt}</text>`; });
+  // Puntos sensibles al cursor: al pasar por cada dato (subida/bajada) se muestra el precio de ese mes.
+  series.forEach(s=>{ s.puntos.forEach(p=>{ const x=X(Date.parse(p.fecha)), y=Y(p.valor);
+    g+=`<circle class="tip-dot" cx="${x}" cy="${y}" r="7" fill="transparent" pointer-events="all" data-s="${s.short}" data-c="${s.color}" data-f="${p.fecha}" data-v="${lbF(p.valor)}"/>`;
+  }); });
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
 }
 const COL_UNI="#35C2A4";   // color de UNIFICACIÓN cuando Petroperú y Repsol coinciden
@@ -427,6 +437,24 @@ function renderTendencia(){
   el.innerHTML = panelChart("Crudo Brent · US$/bbl", brent, tMin, tMax, corteTs, 'usd')
     + gap + panelChart("Cemento asfáltico · S/ galón", asf, tMin, tMax, corteTs, 'soles')
     + gap + panelChart("Diésel B5 UV S-50 · S/ galón", diesel, tMin, tMax, corteTs, 'soles');
+  wireChartTips();
+}
+let _tipWired=false;
+function wireChartTips(){
+  if(_tipWired) return; _tipWired=true;
+  const host=$('tl-chart'); if(!host) return;
+  let tip=document.getElementById('chartTip');
+  if(!tip){ tip=document.createElement('div'); tip.id='chartTip'; document.body.appendChild(tip); }
+  const mmm=["ene","feb","mar","abr","may","jun","jul","ago","set","oct","nov","dic"];
+  const fmtF=iso=>{ const a=iso.slice(0,10).split('-').map(Number); return `${mmm[a[1]-1]} ${a[0]}`; };
+  const show=t=>{ tip.innerHTML=`<div class="th"><span style="color:${t.dataset.c}">●</span> ${t.dataset.s}</div><div class="tv">${t.dataset.v}</div><div class="tf">${fmtF(t.dataset.f)}</div>`; tip.style.display='block'; };
+  host.addEventListener('mouseover', e=>{ const t=e.target; if(t.classList&&t.classList.contains('tip-dot')) show(t); });
+  host.addEventListener('mouseout', e=>{ const t=e.target; if(t.classList&&t.classList.contains('tip-dot')) tip.style.display='none'; });
+  host.addEventListener('mousemove', e=>{ if(tip.style.display!=='block') return;
+    const r=tip.getBoundingClientRect(); let x=e.clientX+14, y=e.clientY+14;
+    if(x+r.width>window.innerWidth-8) x=e.clientX-r.width-14;
+    if(y+r.height>window.innerHeight-8) y=e.clientY-r.height-14;
+    tip.style.left=x+'px'; tip.style.top=y+'px'; });
 }
 
 /* ===================== PROYECCION (KPIs + factores; el gráfico vive en Tendencia) ===================== */
