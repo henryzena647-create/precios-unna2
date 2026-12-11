@@ -1,74 +1,74 @@
 {
   "meta": {
-    "fecha_datos": "2026-12-10",
-    "generado": "2026-12-10T02:22"
+    "fecha_datos": "2026-12-11",
+    "generado": "2026-12-11T05:15"
   },
   "combustible": {
     "unidad": "S/ galón · con impuestos (sin FISE ni descuentos) · uso interno S-50",
     "petroperu": {
-      "lista": "COMB-87-2026",
-      "vigente_desde": "2026-12-03",
+      "lista": "COMB-88-2026",
+      "vigente_desde": "2026-12-11",
       "plantas": [
         {
           "planta": "Talara",
           "abastece": "Ruta norte / Canchaque",
-          "diesel_uv": 18.4788,
-          "diesel_s50": 20.0482,
-          "gasohol_prem": 18.6143,
+          "diesel_uv": 17.3932,
+          "diesel_s50": 18.9626,
+          "gasohol_prem": 17.3399,
           "gasohol_reg": 15.9224,
-          "glp_kg": 3.7996
+          "glp_kg": 3.7642
         },
         {
           "planta": "Piura",
           "abastece": "Canchaque",
-          "diesel_uv": 18.6794,
-          "diesel_s50": 20.2488,
-          "gasohol_prem": 18.8182,
+          "diesel_uv": 17.5938,
+          "diesel_s50": 19.1632,
+          "gasohol_prem": 17.5438,
           "gasohol_reg": 16.0371,
           "glp_kg": null
         },
         {
           "planta": "Callao",
           "abastece": "Ancón (Lima)",
-          "diesel_uv": 19.411,
-          "diesel_s50": 20.9804,
+          "diesel_uv": 17.9714,
+          "diesel_s50": 19.5408,
           "gasohol_prem": 17.2507,
-          "gasohol_reg": 16.5214,
+          "gasohol_reg": 16.0117,
           "glp_kg": 2.95
         },
         {
           "planta": "Conchan",
           "abastece": "Ancón (Lima)",
-          "diesel_uv": 19.411,
-          "diesel_s50": 20.9804,
+          "diesel_uv": 17.9714,
+          "diesel_s50": 19.5408,
           "gasohol_prem": 17.2507,
-          "gasohol_reg": 16.5214,
+          "gasohol_reg": 16.0117,
           "glp_kg": null
         },
         {
           "planta": "Pisco",
           "abastece": "Ruta a Puquio",
-          "diesel_uv": 19.2812,
-          "diesel_s50": 20.8506,
+          "diesel_uv": 17.8416,
+          "diesel_s50": 19.411,
           "gasohol_prem": 17.4673,
-          "gasohol_reg": 16.7253,
+          "gasohol_reg": 16.2156,
           "glp_kg": null
         },
         {
           "planta": "Mollendo",
           "abastece": "Sur / Abancay–Puquio",
-          "diesel_uv": 22.3138,
-          "diesel_s50": 23.8832,
-          "gasohol_prem": 16.8683,
-          "gasohol_reg": 16.1264,
+          "diesel_uv": 21.771,
+          "diesel_s50": 23.3404,
+          "gasohol_prem": 17.633,
+          "gasohol_reg": 16.5087,
           "glp_kg": null
         },
         {
           "planta": "Cusco",
           "abastece": "Abancay",
-          "diesel_uv": 22.8802,
-          "diesel_s50": 24.4496,
-          "gasohol_prem": 17.1459,
+          "diesel_uv": 22.3374,
+          "diesel_s50": 23.9068,
+          "gasohol_prem": 17.5282,
           "gasohol_reg": null,
           "glp_kg": null
         }
@@ -381,6 +381,10 @@
           {
             "fecha": "2026-12-01",
             "valor": 19.411
+          },
+          {
+            "fecha": "2026-12-11",
+            "valor": 17.9714
           }
         ]
       },
@@ -564,10 +568,10 @@
         "valor": 101.36
       }
     ],
-    "corte": "2026-12-10",
+    "corte": "2026-12-11",
     "brent_proj": [
       {
-        "fecha": "2026-12-10",
+        "fecha": "2026-12-11",
         "valor": 101.36
       },
       {
@@ -602,37 +606,37 @@
     },
     "diesel_proj": [
       {
-        "fecha": "2026-12-10",
-        "valor": 19.41
+        "fecha": "2026-12-11",
+        "valor": 17.97
       },
       {
         "fecha": "2027-01-15",
-        "valor": 19.41
+        "valor": 17.97
       },
       {
         "fecha": "2027-02-15",
-        "valor": 18.8
+        "valor": 17.41
       },
       {
         "fecha": "2027-03-15",
-        "valor": 18.2
+        "valor": 16.85
       },
       {
         "fecha": "2027-04-15",
-        "valor": 17.76
+        "valor": 16.44
       },
       {
         "fecha": "2027-05-15",
-        "valor": 17.32
+        "valor": 16.04
       },
       {
         "fecha": "2027-06-15",
-        "valor": 16.89
+        "valor": 15.64
       }
     ],
     "diesel_repsol_proj": [
       {
-        "fecha": "2026-12-10",
+        "fecha": "2026-12-11",
         "valor": 20.98
       },
       {
@@ -662,7 +666,7 @@
     ],
     "asfalto_proj": [
       {
-        "fecha": "2026-12-10",
+        "fecha": "2026-12-11",
         "valor": 17.14
       },
       {
@@ -692,7 +696,7 @@
     ],
     "asfalto_repsol_proj": [
       {
-        "fecha": "2026-12-10",
+        "fecha": "2026-12-11",
         "valor": 17.14
       },
       {
