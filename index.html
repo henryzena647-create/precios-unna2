@@ -129,7 +129,11 @@
   .toast{background:var(--ink);color:#fff;border-left:4px solid var(--amber);border-radius:10px;padding:11px 14px;font-size:13px;box-shadow:0 10px 30px -8px rgba(0,0,0,.5)}
   footer{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted)}
   @media (max-width:860px){.kpis,.params{grid-template-columns:repeat(2,1fr)}ul.factores{grid-template-columns:1fr}.verdict .big{font-size:23px}}
-  @media print{.tabs,.toolbar,.drawer,#toaster{display:none!important}.tab{display:block!important}body{background:#fff}.topbar,.chart-card,.thermo{background:#fff;color:#000;border:1px solid #000}.eyebrow,.sub{color:#000}section{break-inside:avoid}}
+  @media print{.tabs,.toolbar,.drawer,#toaster{display:none!important}.tab{display:block!important}body{background:#fff}.topbar,.chart-card,.thermo{background:#fff;color:#000;border:1px solid #000}.eyebrow,.sub{color:#000}section{break-inside:avoid}
+    /* En impresión/PDF la tarjeta del gráfico va en blanco: forzar textos oscuros (los del SVG traen color claro del tema oscuro y quedaban invisibles). */
+    #tl-legend{color:#1b2430!important}
+    #tl-chart svg text:not(.lab-end){fill:#1b2430!important}
+    #tl-chart svg line{stroke:#c7cdd5!important}}
 </style>
 </head>
 <body>
@@ -141,7 +145,6 @@
     <div class="sync" id="syncBox"><span class="dot2"></span><span id="syncStatus">Cargando…</span></div>
     <div class="datefield"><label>Datos al</label><div id="fechaDatos" style="background:var(--ink-2);border:1px solid #2C3A4A;color:#EEF1F4;border-radius:7px;padding:6px 10px;font-size:12.5px;font-weight:600;min-width:92px;text-align:center">—</div></div>
     <button class="btn" id="btnAlertas">✉ Alertas</button>
-    <button class="btn" id="btnRefrescar">↻ Actualizar</button>
     <button class="btn" id="btnPrint">Imprimir</button>
   </div>
 </div></div>
@@ -381,7 +384,7 @@ function panelChart(title, series, tMin, tMax, corteTs, unit){
   });
   labs.sort((a,b)=>a.y-b.y);
   for(let i=1;i<labs.length;i++){ if(labs[i].y-labs[i-1].y<12.5) labs[i].y=labs[i-1].y+12.5; }
-  labs.forEach(l=>{ g+=`<text x="${W-padR+8}" y="${l.y+4}" fill="${l.color}" font-size="10" font-weight="700">${l.txt}</text>`; });
+  labs.forEach(l=>{ g+=`<text class="lab-end" x="${W-padR+8}" y="${l.y+4}" fill="${l.color}" font-size="10" font-weight="700">${l.txt}</text>`; });
   // Puntos sensibles al cursor: al pasar por cada dato (subida/bajada) se muestra el precio de ese mes.
   series.forEach(s=>{ s.puntos.forEach(p=>{ const x=X(Date.parse(p.fecha)), y=Y(p.valor);
     g+=`<circle class="tip-dot" cx="${x}" cy="${y}" r="7" fill="transparent" pointer-events="all" data-s="${s.short}" data-c="${s.color}" data-f="${p.fecha}" data-v="${lbF(p.valor)}"/>`;
@@ -542,9 +545,6 @@ async function loadExternalData(){
     setSync(`Sincronizado ${n} · corre 7am·1pm·7pm`,true); if(!firstSync)toast('Datos actualizados'); firstSync=false;
   }catch(e){ setSync('Datos embebidos',false); }
 }
-async function refrescar(){const b=$('btnRefrescar');b.disabled=true;const o=b.textContent;b.textContent='Actualizando…';setSync('Actualizando…',false);
-  try{await fetch('./actualizar',{method:'POST'});}catch(e){} await loadExternalData(); b.disabled=false;b.textContent=o;}
-$('btnRefrescar').addEventListener('click',refrescar);
 
 /* ===================== INIT ===================== */
 renderAll();
