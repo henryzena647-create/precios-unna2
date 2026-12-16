@@ -1,7 +1,7 @@
 {
   "meta": {
-    "fecha_datos": "2026-12-15",
-    "generado": "2026-12-15T09:27"
+    "fecha_datos": "2026-12-16",
+    "generado": "2026-12-16T05:35"
   },
   "combustible": {
     "unidad": "S/ galón · con impuestos (sin FISE ni descuentos) · uso interno S-50",
@@ -76,16 +76,16 @@
     },
     "repsol": {
       "lista": "PrecioLima (La Pampilla)",
-      "vigente_desde": "2026-12-04",
+      "vigente_desde": "2026-12-15",
       "nota": "Reporte oficial Repsol/RELAPASAA · Lima. Precio de lista con IGV (no incluye recargo FISE).",
       "plantas": [
         {
           "planta": "La Pampilla (Callao)",
           "abastece": "Ancón (Lima)",
-          "diesel_uv": 20.9804,
-          "diesel_s50": 20.9804,
-          "gasohol_reg": 16.52142,
-          "gasohol_prem": 17.25066,
+          "diesel_uv": 18.5614,
+          "diesel_s50": 18.5614,
+          "gasohol_reg": 16.01166,
+          "gasohol_prem": 17.63298,
           "glp_kg": 2.4072
         }
       ]
@@ -408,6 +408,10 @@
           {
             "fecha": "2026-12-01",
             "valor": 20.9804
+          },
+          {
+            "fecha": "2026-12-15",
+            "valor": 18.5614
           }
         ]
       },
@@ -572,10 +576,10 @@
         "valor": 101.36
       }
     ],
-    "corte": "2026-12-15",
+    "corte": "2026-12-16",
     "brent_proj": [
       {
-        "fecha": "2026-12-15",
+        "fecha": "2026-12-16",
         "valor": 101.36
       },
       {
@@ -610,7 +614,7 @@
     },
     "diesel_proj": [
       {
-        "fecha": "2026-12-15",
+        "fecha": "2026-12-16",
         "valor": 16.99
       },
       {
@@ -640,37 +644,37 @@
     ],
     "diesel_repsol_proj": [
       {
-        "fecha": "2026-12-15",
-        "valor": 20.98
+        "fecha": "2026-12-16",
+        "valor": 18.56
       },
       {
         "fecha": "2027-01-15",
-        "valor": 20.98
+        "valor": 18.56
       },
       {
         "fecha": "2027-02-15",
-        "valor": 20.32
+        "valor": 17.98
       },
       {
         "fecha": "2027-03-15",
-        "valor": 19.67
+        "valor": 17.4
       },
       {
         "fecha": "2027-04-15",
-        "valor": 19.2
+        "valor": 16.98
       },
       {
         "fecha": "2027-05-15",
-        "valor": 18.73
+        "valor": 16.57
       },
       {
         "fecha": "2027-06-15",
-        "valor": 18.25
+        "valor": 16.15
       }
     ],
     "asfalto_proj": [
       {
-        "fecha": "2026-12-15",
+        "fecha": "2026-12-16",
         "valor": 17.14
       },
       {
@@ -700,7 +704,7 @@
     ],
     "asfalto_repsol_proj": [
       {
-        "fecha": "2026-12-15",
+        "fecha": "2026-12-16",
         "valor": 17.14
       },
       {
