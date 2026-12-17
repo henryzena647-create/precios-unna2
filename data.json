@@ -1,78 +1,14 @@
 {
   "meta": {
-    "fecha_datos": "2026-12-16",
-    "generado": "2026-12-16T20:46"
+    "fecha_datos": "2026-12-17",
+    "generado": "2026-12-17T04:38"
   },
   "combustible": {
     "unidad": "S/ galón · con impuestos (sin FISE ni descuentos) · uso interno S-50",
     "petroperu": {
       "lista": "COMB-89-2026",
       "vigente_desde": "2026-12-15",
-      "plantas": [
-        {
-          "planta": "Talara",
-          "abastece": "Ruta norte / Canchaque",
-          "diesel_uv": 16.6498,
-          "diesel_s50": 18.2192,
-          "gasohol_prem": 17.7222,
-          "gasohol_reg": 16.3048,
-          "glp_kg": 3.6934
-        },
-        {
-          "planta": "Piura",
-          "abastece": "Canchaque",
-          "diesel_uv": 16.8504,
-          "diesel_s50": 18.4198,
-          "gasohol_prem": 17.9261,
-          "gasohol_reg": 16.4195,
-          "glp_kg": null
-        },
-        {
-          "planta": "Callao",
-          "abastece": "Ancón (Lima)",
-          "diesel_uv": 16.992,
-          "diesel_s50": 18.5614,
-          "gasohol_prem": 17.633,
-          "gasohol_reg": 16.0117,
-          "glp_kg": 2.95
-        },
-        {
-          "planta": "Conchan",
-          "abastece": "Ancón (Lima)",
-          "diesel_uv": 16.992,
-          "diesel_s50": 18.5614,
-          "gasohol_prem": 17.633,
-          "gasohol_reg": 16.0117,
-          "glp_kg": null
-        },
-        {
-          "planta": "Pisco",
-          "abastece": "Ruta a Puquio",
-          "diesel_uv": 17.0982,
-          "diesel_s50": 18.6676,
-          "gasohol_prem": 17.8496,
-          "gasohol_reg": 16.2156,
-          "glp_kg": null
-        },
-        {
-          "planta": "Mollendo",
-          "abastece": "Sur / Abancay–Puquio",
-          "diesel_uv": 21.0276,
-          "diesel_s50": 22.597,
-          "gasohol_prem": 18.0153,
-          "gasohol_reg": 16.5087,
-          "glp_kg": null
-        },
-        {
-          "planta": "Cusco",
-          "abastece": "Abancay",
-          "diesel_uv": 21.594,
-          "diesel_s50": 23.1634,
-          "gasohol_prem": 17.5282,
-          "gasohol_reg": null,
-          "glp_kg": null
-        }
-      ]
+      "plantas": []
     },
     "repsol": {
       "lista": "PrecioLima (La Pampilla)",
@@ -576,10 +512,10 @@
         "valor": 83.33
       }
     ],
-    "corte": "2026-12-16",
+    "corte": "2026-12-17",
     "brent_proj": [
       {
-        "fecha": "2026-12-16",
+        "fecha": "2026-12-17",
         "valor": 83.33
       },
       {
@@ -614,7 +550,7 @@
     },
     "diesel_proj": [
       {
-        "fecha": "2026-12-16",
+        "fecha": "2026-12-17",
         "valor": 16.99
       },
       {
@@ -644,7 +580,7 @@
     ],
     "diesel_repsol_proj": [
       {
-        "fecha": "2026-12-16",
+        "fecha": "2026-12-17",
         "valor": 18.56
       },
       {
@@ -674,7 +610,7 @@
     ],
     "asfalto_proj": [
       {
-        "fecha": "2026-12-16",
+        "fecha": "2026-12-17",
         "valor": 17.14
       },
       {
@@ -704,7 +640,7 @@
     ],
     "asfalto_repsol_proj": [
       {
-        "fecha": "2026-12-16",
+        "fecha": "2026-12-17",
         "valor": 17.14
       },
       {
