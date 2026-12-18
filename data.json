@@ -1,27 +1,27 @@
 {
   "meta": {
     "fecha_datos": "2026-12-18",
-    "generado": "2026-12-18T03:53"
+    "generado": "2026-12-18T17:22"
   },
   "combustible": {
     "unidad": "S/ galón · con impuestos (sin FISE ni descuentos) · uso interno S-50",
     "petroperu": {
-      "lista": "COMB-89-2026",
-      "vigente_desde": "2026-12-15",
+      "lista": "COMB-90-2026",
+      "vigente_desde": "2026-12-18",
       "plantas": []
     },
     "repsol": {
       "lista": "PrecioLima (La Pampilla)",
-      "vigente_desde": "2026-12-15",
+      "vigente_desde": "2026-12-18",
       "nota": "Reporte oficial Repsol/RELAPASAA · Lima. Precio de lista con IGV (no incluye recargo FISE).",
       "plantas": [
         {
           "planta": "La Pampilla (Callao)",
           "abastece": "Ancón (Lima)",
-          "diesel_uv": 18.5614,
-          "diesel_s50": 18.5614,
+          "diesel_uv": 19.3048,
+          "diesel_s50": 19.3048,
           "gasohol_reg": 16.01166,
-          "gasohol_prem": 17.63298,
+          "gasohol_prem": 17.88786,
           "glp_kg": 2.4072
         }
       ]
@@ -348,6 +348,10 @@
           {
             "fecha": "2026-12-15",
             "valor": 18.5614
+          },
+          {
+            "fecha": "2026-12-18",
+            "valor": 19.3048
           }
         ]
       },
@@ -581,31 +585,31 @@
     "diesel_repsol_proj": [
       {
         "fecha": "2026-12-18",
-        "valor": 18.56
+        "valor": 19.3
       },
       {
         "fecha": "2027-01-15",
-        "valor": 18.56
+        "valor": 19.3
       },
       {
         "fecha": "2027-02-15",
-        "valor": 18.45
+        "valor": 19.19
       },
       {
         "fecha": "2027-03-15",
-        "valor": 18.34
+        "valor": 19.08
       },
       {
         "fecha": "2027-04-15",
-        "valor": 18.43
+        "valor": 19.17
       },
       {
         "fecha": "2027-05-15",
-        "valor": 18.52
+        "valor": 19.26
       },
       {
         "fecha": "2027-06-15",
-        "valor": 18.61
+        "valor": 19.35
       }
     ],
     "asfalto_proj": [
