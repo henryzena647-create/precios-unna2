@@ -1,7 +1,7 @@
 {
   "meta": {
-    "fecha_datos": "2026-12-20",
-    "generado": "2026-12-20T21:04"
+    "fecha_datos": "2026-12-21",
+    "generado": "2026-12-21T03:54"
   },
   "combustible": {
     "unidad": "S/ galón · con impuestos (sin FISE ni descuentos) · uso interno S-50",
@@ -516,10 +516,10 @@
         "valor": 83.33
       }
     ],
-    "corte": "2026-12-20",
+    "corte": "2026-12-21",
     "brent_proj": [
       {
-        "fecha": "2026-12-20",
+        "fecha": "2026-12-21",
         "valor": 83.33
       },
       {
@@ -554,7 +554,7 @@
     },
     "diesel_proj": [
       {
-        "fecha": "2026-12-20",
+        "fecha": "2026-12-21",
         "valor": 16.99
       },
       {
@@ -584,7 +584,7 @@
     ],
     "diesel_repsol_proj": [
       {
-        "fecha": "2026-12-20",
+        "fecha": "2026-12-21",
         "valor": 19.3
       },
       {
@@ -614,7 +614,7 @@
     ],
     "asfalto_proj": [
       {
-        "fecha": "2026-12-20",
+        "fecha": "2026-12-21",
         "valor": 17.14
       },
       {
@@ -644,7 +644,7 @@
     ],
     "asfalto_repsol_proj": [
       {
-        "fecha": "2026-12-20",
+        "fecha": "2026-12-21",
         "valor": 17.14
       },
       {
