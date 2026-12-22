@@ -1,7 +1,7 @@
 {
   "meta": {
     "fecha_datos": "2026-12-22",
-    "generado": "2026-12-22T05:30"
+    "generado": "2026-12-22T18:44"
   },
   "combustible": {
     "unidad": "S/ galón · con impuestos (sin FISE ni descuentos) · uso interno S-50",
@@ -12,16 +12,16 @@
     },
     "repsol": {
       "lista": "PrecioLima (La Pampilla)",
-      "vigente_desde": "2026-12-18",
+      "vigente_desde": "2026-12-22",
       "nota": "Reporte oficial Repsol/RELAPASAA · Lima. Precio de lista con IGV (no incluye recargo FISE).",
       "plantas": [
         {
           "planta": "La Pampilla (Callao)",
           "abastece": "Ancón (Lima)",
-          "diesel_uv": 19.3048,
-          "diesel_s50": 19.3048,
-          "gasohol_reg": 16.01166,
-          "gasohol_prem": 17.88786,
+          "diesel_uv": 17.7708,
+          "diesel_s50": 17.7708,
+          "gasohol_reg": 15.45092,
+          "gasohol_prem": 17.96432,
           "glp_kg": 2.4072
         }
       ]
@@ -352,6 +352,10 @@
           {
             "fecha": "2026-12-18",
             "valor": 19.3048
+          },
+          {
+            "fecha": "2026-12-22",
+            "valor": 17.7708
           }
         ]
       },
@@ -585,31 +589,31 @@
     "diesel_repsol_proj": [
       {
         "fecha": "2026-12-22",
-        "valor": 19.3
+        "valor": 17.77
       },
       {
         "fecha": "2027-01-15",
-        "valor": 19.3
+        "valor": 17.77
       },
       {
         "fecha": "2027-02-15",
-        "valor": 19.19
+        "valor": 17.67
       },
       {
         "fecha": "2027-03-15",
-        "valor": 19.08
+        "valor": 17.56
       },
       {
         "fecha": "2027-04-15",
-        "valor": 19.17
+        "valor": 17.64
       },
       {
         "fecha": "2027-05-15",
-        "valor": 19.26
+        "valor": 17.73
       },
       {
         "fecha": "2027-06-15",
-        "valor": 19.35
+        "valor": 17.81
       }
     ],
     "asfalto_proj": [
