@@ -5642,3 +5642,12 @@ TURBO A-1 | 7.08 |  |  | 7.0800 | 18% | GAL | USD | 8.35440
 [2026-12-22T18:44]
   BAJA ▼  Diésel B5 S-50 · Repsol (La Pampilla): S/ 19.3048 -> S/ 17.7708 (-1.5340)
 2026-12-22T18:44:37  [ALERTA] Sin Power Automate ni SMTP configurados: cambio registrado, sin correo.
+2026-12-23T04:44:07  Petroperú combustible: https://www.petroperu.com.pe/Storage/tbl_listas_de_precio/fld_1177_Archivo_file/1759-f8Xj2Xx6Jb4Qj1K.pdf
+2026-12-23T04:44:11  Petroperú asfalto: https://www.petroperu.com.pe/Storage/tbl_listas_de_precio/fld_1177_Archivo_file/1737-j1Vg2Wk1Xg7Bo4H.pdf
+2026-12-23T04:44:23  Repsol asfalto: https://www.repsol.pe/content/dam/repsol-paises/pe/asfaltos/Precio%20de%20Lista%20Asfaltos-%20Recosac%20101026.pdf
+2026-12-23T04:44:35  Repsol combustible: diesel_uv=17.7708 gasohol_reg=15.45092 prem=17.96432 glp=2.4072
+2026-12-23T04:44:35  [BRENT] EIA RBRTE spot = 83.33 (2026-12-15)
+2026-12-23T04:44:36  [BRENT] EIA RBRTE mensual: 12 meses (2025-12 → 2026-11)
+2026-12-23T04:44:36  [CALIB] diésel e=0.89 (R2=0.54, n=11) · asfalto e=0.49 (R2=0.62, n=11)
+2026-12-23T04:44:36  OK -> /home/runner/work/precios-unna2/precios-unna2/data.json  (fecha_datos=2026-12-23)
+2026-12-23T04:44:36  Sin cambios de precio respecto a la corrida anterior.
