@@ -1,7 +1,7 @@
 {
   "meta": {
     "fecha_datos": "2026-12-23",
-    "generado": "2026-12-23T04:44"
+    "generado": "2026-12-23T18:39"
   },
   "combustible": {
     "unidad": "S/ galón · con impuestos (sin FISE ni descuentos) · uso interno S-50",
@@ -464,8 +464,8 @@
     ],
     "elas_diesel": 0.89,
     "elas_asf": 0.49,
-    "brent_spot": 83.33,
-    "brent_fecha": "2026-12-15",
+    "brent_spot": 93.05,
+    "brent_fecha": "2026-12-22",
     "brent_hist": [
       {
         "fecha": "2025-12-15",
@@ -516,39 +516,39 @@
         "valor": 95.66
       },
       {
-        "fecha": "2026-12-15",
-        "valor": 83.33
+        "fecha": "2026-12-22",
+        "valor": 93.05
       }
     ],
     "corte": "2026-12-23",
     "brent_proj": [
       {
         "fecha": "2026-12-23",
-        "valor": 83.33
+        "valor": 93.05
       },
       {
         "fecha": "2027-01-15",
-        "valor": 83.33
+        "valor": 93.05
       },
       {
         "fecha": "2027-02-15",
-        "valor": 82.78
+        "valor": 90.88
       },
       {
         "fecha": "2027-03-15",
-        "valor": 82.22
+        "valor": 88.7
       },
       {
         "fecha": "2027-04-15",
-        "valor": 82.66
+        "valor": 87.53
       },
       {
         "fecha": "2027-05-15",
-        "valor": 83.11
+        "valor": 86.35
       },
       {
         "fecha": "2027-06-15",
-        "valor": 83.56
+        "valor": 85.17
       }
     ],
     "calib": {
@@ -567,23 +567,23 @@
       },
       {
         "fecha": "2027-02-15",
-        "valor": 16.89
+        "valor": 16.64
       },
       {
         "fecha": "2027-03-15",
-        "valor": 16.79
+        "valor": 16.29
       },
       {
         "fecha": "2027-04-15",
-        "valor": 16.87
+        "valor": 16.09
       },
       {
         "fecha": "2027-05-15",
-        "valor": 16.95
+        "valor": 15.9
       },
       {
         "fecha": "2027-06-15",
-        "valor": 17.03
+        "valor": 15.71
       }
     ],
     "diesel_repsol_proj": [
@@ -597,23 +597,23 @@
       },
       {
         "fecha": "2027-02-15",
-        "valor": 17.67
+        "valor": 17.4
       },
       {
         "fecha": "2027-03-15",
-        "valor": 17.56
+        "valor": 17.03
       },
       {
         "fecha": "2027-04-15",
-        "valor": 17.64
+        "valor": 16.83
       },
       {
         "fecha": "2027-05-15",
-        "valor": 17.73
+        "valor": 16.63
       },
       {
         "fecha": "2027-06-15",
-        "valor": 17.81
+        "valor": 16.43
       }
     ],
     "asfalto_proj": [
@@ -627,23 +627,23 @@
       },
       {
         "fecha": "2027-02-15",
-        "valor": 17.08
+        "valor": 16.94
       },
       {
         "fecha": "2027-03-15",
-        "valor": 17.03
+        "valor": 16.75
       },
       {
         "fecha": "2027-04-15",
-        "valor": 17.07
+        "valor": 16.64
       },
       {
         "fecha": "2027-05-15",
-        "valor": 17.12
+        "valor": 16.54
       },
       {
         "fecha": "2027-06-15",
-        "valor": 17.16
+        "valor": 16.43
       }
     ],
     "asfalto_repsol_proj": [
@@ -657,23 +657,23 @@
       },
       {
         "fecha": "2027-02-15",
-        "valor": 17.08
+        "valor": 16.94
       },
       {
         "fecha": "2027-03-15",
-        "valor": 17.03
+        "valor": 16.75
       },
       {
         "fecha": "2027-04-15",
-        "valor": 17.07
+        "valor": 16.64
       },
       {
         "fecha": "2027-05-15",
-        "valor": 17.12
+        "valor": 16.54
       },
       {
         "fecha": "2027-06-15",
-        "valor": 17.16
+        "valor": 16.43
       }
     ]
   },
