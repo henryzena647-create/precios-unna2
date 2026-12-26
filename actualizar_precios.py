@@ -224,10 +224,31 @@ def _parse_uso_interno(tables):
     posición: Petroperú agregó columnas 'DIESEL 2 S50' y dejó celdas en blanco, así
     que el conteo posicional de números ya no es fiable. Se ubica por el encabezado
     (único que combina GASOHOL + DIESEL B5)."""
+    price_re = re.compile(r"\d+\.\d+")
     for tb in tables:
         if not tb or len(tb) < 2:
             continue
-        header = [_norm(c) for c in tb[0]]
+        ncols = max(len(r) for r in tb)
+
+        # El encabezado puede venir repartido en varias filas (p. ej. una fila con
+        # GASOHOL y otra con las columnas DIESEL). Se fusionan por columna las filas
+        # iniciales que son "de encabezado" (sin precios y con palabras de columna).
+        header = [""] * ncols
+        data_start = 0
+        for i, row in enumerate(tb):
+            joined = _norm(" ".join(c or "" for c in row))
+            has_price = bool(price_re.search(" ".join(c or "" for c in row)))
+            headerish = (not has_price) and any(
+                k in joined for k in ("DIESEL", "GASOHOL", "GASOLINA", "PLANTAS"))
+            if headerish:
+                for j, c in enumerate(row):
+                    cn = _norm(c)
+                    if cn:
+                        header[j] = (header[j] + " " + cn).strip()
+                data_start = i + 1
+            else:
+                break
+
         hj = " ".join(header)
         if "GASOHOL" not in hj or "DIESEL B5" not in hj:
             continue  # tabla nacional (GASOLINA), Amazonía o eléctricos (G.E.)
@@ -248,9 +269,8 @@ def _parse_uso_interno(tables):
             continue
 
         out = []
-        for row in tb[1:]:
-            cells = [_norm(c) for c in row]
-            name = next((c for c in cells if c), "")
+        for row in tb[data_start:]:
+            name = _norm(row[0]) if row else ""
             plant = next((k for k in PLANTAS_SEDE if name.startswith(k)), None)
             if not plant:
                 continue
@@ -258,7 +278,7 @@ def _parse_uso_interno(tables):
             def val(i):
                 if i is None or i >= len(row):
                     return None
-                m = re.search(r"\d+\.\d+", row[i] or "")
+                m = price_re.search(row[i] or "")
                 return float(m.group(0)) if m else None
 
             d_uv, d_s50 = val(uv), val(s50)
