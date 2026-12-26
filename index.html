@@ -24,6 +24,8 @@
   h1{font-family:'Archivo',sans-serif;font-weight:800;font-size:23px;line-height:1.08;margin:0;letter-spacing:-.01em}
   .sub{color:#9FB0C0;font-size:12.5px;margin-top:4px}
   .toolbar{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+  .aviso-fuente{max-width:1160px;margin:14px auto 0;padding:11px 16px;background:#FBE6E2;border:1px solid #E3B4A8;border-left:4px solid var(--alza);border-radius:9px;color:#7A2E1C;font-size:13px;font-weight:500;display:flex;gap:9px;align-items:flex-start}
+  .aviso-fuente b{font-weight:700}
   .sync{font-size:11px;color:#9FB0C0;align-self:center;margin-right:4px}
   .sync .dot2{display:inline-block;width:7px;height:7px;border-radius:50%;background:#E7B27A;margin-right:5px}
   .sync.ok .dot2{background:#7FD79B}
@@ -148,6 +150,8 @@
     <button class="btn" id="btnPrint">Imprimir</button>
   </div>
 </div></div>
+
+<div id="avisoFuente" class="aviso-fuente" style="display:none"></div>
 
 <div class="tabs"><div class="inner">
   <button class="tabbtn active" data-tab="precios">Precios de lista</button>
@@ -496,8 +500,21 @@ function renderProyeccion(){
 }
 
 /* ===================== RENDER GLOBAL ===================== */
+function renderAviso(){
+  const el=$('avisoFuente'); if(!el) return;
+  const av=(state.meta&&state.meta.avisos)||[];
+  if(!av.length){ el.style.display='none'; el.innerHTML=''; return; }
+  const items=av.map(a=>{
+    if(typeof a==='string') return a;
+    const d=a.desde?` (último dato: ${fmtDate(a.desde)})`:'';
+    return `${a.fuente}${d}`;
+  }).join('; ');
+  el.innerHTML=`<span>⚠</span><span><b>Atención:</b> no se pudo actualizar desde la fuente: ${items}. `+
+               `Se muestra el último valor conocido; revisa la fuente (posible cambio de formato).</span>`;
+  el.style.display='flex';
+}
 function renderAll(){ try{
-  renderKPIs(); renderComb(); renderAsf(); renderTendencia(); renderProyeccion();
+  renderKPIs(); renderComb(); renderAsf(); renderTendencia(); renderProyeccion(); renderAviso();
   $('subFecha').textContent='datos al '+fmtDate(state.meta.fecha_datos);
   $('fechaDatos').textContent=fmtDate(state.meta.fecha_datos||"");
   $('foot').textContent=`Datos al ${fmtDate(state.meta.fecha_datos)} · Fuentes: Petroperú, Repsol, EIA (Brent RBRTE) · CDA — UNNA Transporte.`;

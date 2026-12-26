@@ -50,6 +50,7 @@ except ImportError:
 BASE = Path(__file__).resolve().parent
 OUT = BASE / "data.json"
 HIST = BASE / "historico.json"
+ESTADO = BASE / "estado_scrape.json"   # resultado de la corrida (lo lee el workflow para avisar)
 LOG = BASE / "actualizar_precios.log"
 
 TZ_HINT = "America/Lima"  # informativo; la programación horaria la da el SO
@@ -879,13 +880,71 @@ def assemble(comb_petro, asf_petro, asf_repsol, comb_repsol, brent, prev):
     return data
 
 
+# Fuentes que no se pudieron actualizar en esta corrida (para avisar).
+FALLOS = []
+
+
+def notificar_fallos(fallos):
+    """Avisa (Power Automate / SMTP, si están configurados) que una o más fuentes
+    no se pudieron actualizar. El aviso principal es la falla del workflow en
+    GitHub (correo automático) + el banner del dashboard; esto es un extra."""
+    if not fallos:
+        return
+    fecha = dt.datetime.now().isoformat(timespec="minutes")
+    detalle = "\n".join(
+        f"  - {f['fuente']}: {f.get('error','')}" for f in fallos)
+    cuerpo = (f"[{fecha}] No se pudieron actualizar estas fuentes "
+              f"(se conservó el último valor conocido):\n\n{detalle}\n\n"
+              f"Posible cambio de formato en la web de origen. Revisar el scraper.")
+    subj = f"[Precios UNNA] ⚠ {len(fallos)} fuente(s) sin actualizar"
+    try:
+        with open(ALERTA_LOG, "a", encoding="utf-8") as f:
+            f.write(cuerpo + "\n")
+    except Exception:
+        pass
+    log(f"[AVISO FUENTES]\n{cuerpo}")
+
+    destinatarios = _destinatarios()
+    url = _webhook_url()
+    if url and destinatarios:
+        try:
+            requests.post(url, json={"asunto": subj, "cuerpo": cuerpo,
+                                     "destinatarios": ";".join(destinatarios)}, timeout=30)
+            log(f"[AVISO FUENTES] Enviado por Power Automate a {', '.join(destinatarios)}")
+            return
+        except Exception as e:
+            log(f"[AVISO FUENTES] Power Automate falló ({e}); intento SMTP.")
+    if SMTP_HOST and SMTP_USER and SMTP_PASS and destinatarios:
+        try:
+            msg = EmailMessage()
+            msg["Subject"] = subj
+            msg["From"] = ALERTA_FROM
+            msg["To"] = ", ".join(destinatarios)
+            msg.set_content(cuerpo)
+            ctx = ssl.create_default_context()
+            if SMTP_PORT == 465:
+                with smtplib.SMTP_SSL(SMTP_HOST, SMTP_PORT, context=ctx) as s:
+                    s.login(SMTP_USER, SMTP_PASS); s.send_message(msg)
+            else:
+                with smtplib.SMTP(SMTP_HOST, SMTP_PORT) as s:
+                    s.starttls(context=ctx); s.login(SMTP_USER, SMTP_PASS); s.send_message(msg)
+            log(f"[AVISO FUENTES] Correo enviado a {', '.join(destinatarios)}")
+        except Exception as e:
+            log(f"[AVISO FUENTES] No se pudo enviar el correo: {e}")
+
+
 def with_fallback(fn, prev_getter, label):
-    """Ejecuta un scraper; si falla, usa el valor previo del data.json anterior."""
+    """Ejecuta un scraper; si falla, registra el fallo y usa el valor previo."""
     try:
         return fn()
     except Exception as e:
         log(f"[AVISO] {label} falló: {e}. Se conserva el último valor conocido.")
-        return prev_getter()
+        prev = prev_getter()
+        desde = None
+        if isinstance(prev, dict):
+            desde = prev.get("vigente_desde")
+        FALLOS.append({"fuente": label, "error": str(e)[:300], "desde": desde})
+        return prev
 
 
 def serie_actual(data, fuente):
@@ -1020,8 +1079,24 @@ def main():
     brent = scrape_brent(prev)   # (valor, fecha); con respaldo interno al último conocido
 
     data = assemble(comb_petro, asf_petro, asf_repsol, comb_repsol, brent, prev)
+
+    # Avisos: fuentes que no se pudieron actualizar (p. ej. cambio de formato).
+    # Van en meta para que el dashboard muestre el banner de aviso.
+    if FALLOS:
+        data.setdefault("meta", {})["avisos"] = [
+            {"fuente": f["fuente"], "desde": f.get("desde")} for f in FALLOS
+        ]
+
     OUT.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
     log(f"OK -> {OUT}  (fecha_datos={data['meta']['fecha_datos']})")
+
+    # Estado de la corrida: lo lee el workflow para dejar el run en rojo (y que
+    # GitHub envíe el correo automático) cuando alguna fuente no se actualizó.
+    ESTADO.write_text(json.dumps(
+        {"fallos": FALLOS, "generado": data.get("meta", {}).get("generado")},
+        ensure_ascii=False, indent=2), encoding="utf-8")
+    if FALLOS:
+        notificar_fallos(FALLOS)
 
     # Alertas de alza/baja vs la corrida anterior
     cambios = detectar_cambios(prev, data)

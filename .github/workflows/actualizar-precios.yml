@@ -52,3 +52,21 @@ jobs:
             git commit -m "Precios actualizados $(date -u +'%Y-%m-%d %H:%M UTC')"
             git push
           fi
+
+      - name: Verificar estado del scraper
+        if: always()
+        run: |
+          python - <<'PY'
+          import json, sys
+          try:
+              e = json.load(open("estado_scrape.json"))
+          except FileNotFoundError:
+              print("Sin archivo de estado (corrida previa a esta mejora)."); sys.exit(0)
+          fallos = e.get("fallos", [])
+          if fallos:
+              for f in fallos:
+                  print(f"::error::Fuente sin actualizar: {f['fuente']} -> {f.get('error','')}")
+              print("::error::Una o más fuentes no se actualizaron (se conservó el último valor). Revisar el scraper.")
+              sys.exit(1)
+          print("Todas las fuentes se actualizaron correctamente.")
+          PY
