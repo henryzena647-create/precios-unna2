@@ -202,6 +202,112 @@ def nums(line):
     return [float(x) for x in re.findall(r"\d+\.\d+", line)]
 
 
+def _norm(s):
+    """Normaliza una celda: sin saltos de línea, espacios colapsados, MAYÚSCULAS."""
+    return re.sub(r"\s+", " ", (s or "").replace("\n", " ")).strip().upper()
+
+
+def _pdf_tables(data):
+    """Tablas (lista de filas de celdas) de todas las páginas del PDF."""
+    if not pdfplumber:
+        raise RuntimeError("Falta pdfplumber (pip install pdfplumber)")
+    tbs = []
+    with pdfplumber.open(io.BytesIO(data)) as pdf:
+        for pg in pdf.pages:
+            for t in (pg.extract_tables() or []):
+                tbs.append(t)
+    return tbs
+
+
+def _parse_uso_interno(tables):
+    """Lee la tabla USO INTERNO S-50 (ADDENDUM N°1) por NOMBRE de columna, no por
+    posición: Petroperú agregó columnas 'DIESEL 2 S50' y dejó celdas en blanco, así
+    que el conteo posicional de números ya no es fiable. Se ubica por el encabezado
+    (único que combina GASOHOL + DIESEL B5)."""
+    for tb in tables:
+        if not tb or len(tb) < 2:
+            continue
+        header = [_norm(c) for c in tb[0]]
+        hj = " ".join(header)
+        if "GASOHOL" not in hj or "DIESEL B5" not in hj:
+            continue  # tabla nacional (GASOLINA), Amazonía o eléctricos (G.E.)
+
+        def find(pred):
+            for i, h in enumerate(header):
+                if pred(h):
+                    return i
+            return None
+
+        uv   = find(lambda h: "DIESEL B5" in h and "UV" in h and ("S50" in h or "S-50" in h)
+                              and "DIESEL 2" not in h and "G.E" not in h)
+        s50  = find(lambda h: "DIESEL B5" in h and "UV" not in h and ("S50" in h or "S-50" in h)
+                              and "DIESEL 2" not in h and "G.E" not in h)
+        prem = find(lambda h: "GASOHOL" in h and "PREM" in h)
+        reg  = find(lambda h: "GASOHOL" in h and "REG" in h)
+        if uv is None and s50 is None:
+            continue
+
+        out = []
+        for row in tb[1:]:
+            cells = [_norm(c) for c in row]
+            name = next((c for c in cells if c), "")
+            plant = next((k for k in PLANTAS_SEDE if name.startswith(k)), None)
+            if not plant:
+                continue
+
+            def val(i):
+                if i is None or i >= len(row):
+                    return None
+                m = re.search(r"\d+\.\d+", row[i] or "")
+                return float(m.group(0)) if m else None
+
+            d_uv, d_s50 = val(uv), val(s50)
+            if d_uv is None and d_s50 is None:
+                continue
+            out.append({
+                "planta": plant.capitalize(),
+                "abastece": PLANTAS_SEDE[plant],
+                "diesel_uv": d_uv,
+                "diesel_s50": d_s50,
+                "gasohol_prem": val(prem),
+                "gasohol_reg": val(reg),
+                "glp_kg": None,
+            })
+        if out:
+            return out
+    return []
+
+
+def _parse_glp(tables):
+    """GLP (S/kg) por planta desde la tabla nacional (columna 'G L P SOLES/KG')."""
+    for tb in tables:
+        if not tb or len(tb) < 2:
+            continue
+        header = [_norm(c) for c in tb[0]]
+        if "GASOLINA" not in " ".join(header):
+            continue
+        gi = None
+        for i, h in enumerate(header):
+            hh = h.replace(" ", "")
+            if "GLP" in hh and "KG" in hh and "GLP-E" not in hh:
+                gi = i
+                break
+        if gi is None:
+            continue
+        out = {}
+        for row in tb[1:]:
+            name = next((_norm(c) for c in row if _norm(c)), "")
+            plant = next((k for k in PLANTAS_SEDE if name.startswith(k)), None)
+            if not plant or gi >= len(row):
+                continue
+            m = re.search(r"\d+\.\d+", row[gi] or "")
+            if m and float(m.group(0)) < 5:
+                out[plant] = float(m.group(0))
+        if out:
+            return out
+    return {}
+
+
 # =====================================================================
 #  1) PETROPERÚ COMBUSTIBLE  (tabla uso interno S-50, por planta)
 # =====================================================================
@@ -212,56 +318,34 @@ def scrape_petro_comb():
         raise RuntimeError("No se hallaron PDF de LISTA DE PRECIOS de combustible en Petroperú")
     latest = pdfs[0]                               # el de mayor número = más reciente
     log(f"Petroperú combustible: {latest}")
-    text = pdf_text(download_pdf(latest))
-    lines = text.splitlines()
+    raw = download_pdf(latest)
+    text = pdf_text(raw)
 
-    # GLP (S/kg): primera columna de la tabla principal (solo si el 1er número es < 5)
-    glp = {}
-    for ln in lines:
-        u = ln.upper().strip()
-        for plant in PLANTAS_SEDE:
-            if u.startswith(plant):
-                v = nums(ln)
-                if v and v[0] < 5:
-                    glp.setdefault(plant, v[0])
-                break
+    # Tabla USO INTERNO S-50 (ADDENDUM N°1), leída por celdas y mapeada por nombre
+    # de columna (ver _parse_uso_interno).
+    tables = _pdf_tables(raw)
+    plantas = _parse_uso_interno(tables)
 
-    # Tabla USO INTERNO vehicular (ADDENDUM N°1):
-    #   DIESEL B5 UV S-50 | DIESEL B5 S-50 | GASOHOL PREMIUM | GASOHOL REGULAR
-    start = None
-    for i, ln in enumerate(lines):
-        u = ln.upper()
-        if "DIESEL B5 UV" in u and "GASOHOL" in u:   # encabezado de esa tabla
-            start = i
-            break
-    plantas = []
-    if start is not None:
-        for ln in lines[start + 1:]:
-            u = ln.upper().strip()
-            if "IMPUESTO" in u or "LEY DE" in u or "ADDENDUM" in u:
-                break
-            for plant in PLANTAS_SEDE:
-                if u.startswith(plant):
-                    v = nums(ln)
-                    if len(v) >= 2:
-                        plantas.append({
-                            "planta": plant.capitalize(),
-                            "abastece": PLANTAS_SEDE[plant],
-                            "diesel_uv":   v[0],
-                            "diesel_s50":  v[1],
-                            "gasohol_prem": v[2] if len(v) > 2 else None,
-                            "gasohol_reg":  v[3] if len(v) > 3 else None,
-                            "glp_kg": glp.get(plant),
-                        })
-                    break
+    # GLP (S/kg) best-effort desde la tabla nacional (en Ancón suele venir en blanco)
+    glp = _parse_glp(tables)
+    for p in plantas:
+        if p.get("glp_kg") is None:
+            p["glp_kg"] = glp.get(p["planta"].upper())
+
     # dedup por planta
     seen, uniq = set(), []
     for p in plantas:
         if p["planta"] not in seen:
             seen.add(p["planta"]); uniq.append(p)
+
     lista = _find_code(text, r"COMB-\d+-\d+")
     mv = re.search(r"VIGENCIA A PARTIR DEL\s*(\d{1,2})[./](\d{1,2})[./](\d{4})", text.upper())
     vig = f"{mv.group(3)}-{int(mv.group(2)):02d}-{int(mv.group(1)):02d}" if mv else _find_date(text)
+
+    if not uniq:
+        # No publicar vacío: que with_fallback conserve el último valor conocido.
+        raise RuntimeError("Petroperú combustible: no se pudo leer la tabla USO INTERNO S-50 "
+                           "(¿cambió el formato del PDF?)")
     return {"lista": lista or "COMB", "vigente_desde": vig, "plantas": uniq}
 
 
