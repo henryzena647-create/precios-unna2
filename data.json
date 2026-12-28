@@ -1,7 +1,13 @@
 {
   "meta": {
     "fecha_datos": "2026-12-28",
-    "generado": "2026-12-28T04:43"
+    "generado": "2026-12-28T18:27",
+    "fuentes": {
+      "petro_comb": "https://www.petroperu.com.pe/Storage/tbl_listas_de_precio/fld_1177_Archivo_file/1759-f8Xj2Xx6Jb4Qj1K.pdf",
+      "petro_asf": "https://www.petroperu.com.pe/Storage/tbl_listas_de_precio/fld_1177_Archivo_file/1737-j1Vg2Wk1Xg7Bo4H.pdf",
+      "repsol_asf": "https://www.repsol.pe/content/dam/repsol-paises/pe/asfaltos/Precio%20de%20Lista%20Asfaltos-%20Recosac%20101026.pdf",
+      "repsol_comb": "https://relapasaa.cloudapp.repsol.com/Reportes/PrecioLima"
+    }
   },
   "combustible": {
     "unidad": "S/ galón · con impuestos (sin FISE ni descuentos) · uso interno S-50",
