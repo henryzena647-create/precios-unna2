@@ -26,6 +26,14 @@
   .toolbar{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
   .aviso-fuente{max-width:1160px;margin:14px auto 0;padding:11px 16px;background:#FBE6E2;border:1px solid #E3B4A8;border-left:4px solid var(--alza);border-radius:9px;color:#7A2E1C;font-size:13px;font-weight:500;display:flex;gap:9px;align-items:flex-start}
   .aviso-fuente b{font-weight:700}
+  .fuentes-wrap{position:relative;display:inline-block}
+  .pop-fuentes{position:absolute;right:0;top:calc(100% + 6px);z-index:60;min-width:264px;flex-direction:column;gap:1px;
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:8px}
+  .pop-fuentes .pop-h{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:6px 10px 5px}
+  .pop-fuentes a{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:13px;font-weight:600;white-space:nowrap}
+  .pop-fuentes a::before{content:"⬇";color:var(--muted);font-size:12px}
+  .pop-fuentes a:hover{background:var(--bg)}
+  @media print{.fuentes-wrap{display:none!important}}
   .sync{font-size:11px;color:#9FB0C0;align-self:center;margin-right:4px}
   .sync .dot2{display:inline-block;width:7px;height:7px;border-radius:50%;background:#E7B27A;margin-right:5px}
   .sync.ok .dot2{background:#7FD79B}
@@ -147,6 +155,16 @@
     <div class="sync" id="syncBox"><span class="dot2"></span><span id="syncStatus">Cargando…</span></div>
     <div class="datefield"><label>Datos al</label><div id="fechaDatos" style="background:var(--ink-2);border:1px solid #2C3A4A;color:#EEF1F4;border-radius:7px;padding:6px 10px;font-size:12.5px;font-weight:600;min-width:92px;text-align:center">—</div></div>
     <button class="btn" id="btnAlertas">✉ Alertas</button>
+    <span class="fuentes-wrap">
+      <button class="btn" id="btnFuentes">⬇ Listas oficiales</button>
+      <div id="popFuentes" class="pop-fuentes" style="display:none">
+        <div class="pop-h">Precios de lista oficiales</div>
+        <a id="lkPetroComb" target="_blank" rel="noopener">Petroperú — Combustible (PDF)</a>
+        <a id="lkPetroAsf"  target="_blank" rel="noopener">Petroperú — Asfalto (PDF)</a>
+        <a id="lkRepsolComb" target="_blank" rel="noopener">Repsol — Combustible (reporte)</a>
+        <a id="lkRepsolAsf" target="_blank" rel="noopener">Repsol — Asfalto (PDF)</a>
+      </div>
+    </span>
     <button class="btn" id="btnPrint">Imprimir</button>
   </div>
 </div></div>
@@ -514,7 +532,7 @@ function renderAviso(){
   el.style.display='flex';
 }
 function renderAll(){ try{
-  renderKPIs(); renderComb(); renderAsf(); renderTendencia(); renderProyeccion(); renderAviso();
+  renderKPIs(); renderComb(); renderAsf(); renderTendencia(); renderProyeccion(); renderAviso(); wireFuentes();
   $('subFecha').textContent='datos al '+fmtDate(state.meta.fecha_datos);
   $('fechaDatos').textContent=fmtDate(state.meta.fecha_datos||"");
   $('foot').textContent=`Datos al ${fmtDate(state.meta.fecha_datos)} · Fuentes: Petroperú, Repsol, EIA (Brent RBRTE) · CDA — UNNA Transporte.`;
@@ -550,6 +568,30 @@ $('btnGuardarAl').addEventListener('click',guardarAl);
 $('btnCopiarTodo').addEventListener('click',()=>{const t=`Para: ${destinatarios.join(', ')}\nAsunto: ${correoActual.asunto}\n\n${correoActual.cuerpo}`;setAlMsg(copiar(t)?'Copiado ✓':'Selecciónalo manualmente.','ok');});
 document.querySelectorAll('#mailPreview [data-copy]').forEach(b=>b.addEventListener('click',()=>setAlMsg(copiar($(b.dataset.copy).value)?'Copiado ✓':'Selecciónalo.','ok')));
 $('btnPrint').addEventListener('click',()=>window.print());
+
+// Botón "Listas oficiales": enlaza al documento vigente de cada web.
+// Si el scraper aún no envió la URL directa, cae a la página oficial.
+const FUENTES_DEF={
+  petro_comb:'https://www.petroperu.com.pe/productos/lista-de-precios-en-nuestras-plantas/',
+  petro_asf :'https://www.petroperu.com.pe/productos/lista-de-precios-en-nuestras-plantas/asfaltos',
+  repsol_comb:'https://relapasaa.cloudapp.repsol.com/Reportes/PrecioLima',
+  repsol_asf:'https://www.repsol.pe/es/soluciones-para-empresas/asfaltos/index.cshtml'
+};
+function wireFuentes(){
+  const f=Object.assign({},FUENTES_DEF,(state.meta&&state.meta.fuentes)||{});
+  const set=(id,u)=>{const a=$(id); if(a&&u) a.href=u;};
+  set('lkPetroComb',f.petro_comb); set('lkPetroAsf',f.petro_asf);
+  set('lkRepsolComb',f.repsol_comb); set('lkRepsolAsf',f.repsol_asf);
+}
+$('btnFuentes').addEventListener('click',(e)=>{
+  e.stopPropagation();
+  const p=$('popFuentes');
+  p.style.display=(p.style.display==='flex')?'none':'flex';
+});
+document.addEventListener('click',(e)=>{
+  const p=$('popFuentes');
+  if(p && p.style.display==='flex' && !e.target.closest('.fuentes-wrap')) p.style.display='none';
+});
 
 /* ===================== SYNC data.json ===================== */
 function setSync(t,ok){const s=$('syncStatus'),b=$('syncBox');if(s)s.textContent=t;if(b)b.classList.toggle('ok',!!ok);}

@@ -339,6 +339,7 @@ def scrape_petro_comb():
         raise RuntimeError("No se hallaron PDF de LISTA DE PRECIOS de combustible en Petroperú")
     latest = pdfs[0]                               # el de mayor número = más reciente
     log(f"Petroperú combustible: {latest}")
+    FUENTES["petro_comb"] = latest
     raw = download_pdf(latest)
     text = pdf_text(raw)
 
@@ -380,6 +381,7 @@ def scrape_petro_asf():
         raise RuntimeError("No se hallaron PDF de LISTA DE PRECIOS de asfalto en Petroperú")
     latest = pdfs[0]
     log(f"Petroperú asfalto: {latest}")
+    FUENTES["petro_asf"] = latest
     text = pdf_text(download_pdf(latest))
 
     # precios reales = números seguidos de "Soles/Gal" (evita fechas como 24.09.2026)
@@ -436,8 +438,10 @@ def scrape_repsol_asf():
     latest = cand[0]
     if latest.startswith("/"):
         latest = "https://www.repsol.pe" + latest
+    latest = requests.utils.requote_uri(latest)
     log(f"Repsol asfalto: {latest}")
-    text = pdf_text(download_pdf(requests.utils.requote_uri(latest)))
+    FUENTES["repsol_asf"] = latest
+    text = pdf_text(download_pdf(latest))
     vals = [x for x in nums(text.replace("\n", " ")) if 5 < x < 40]
     precio = max(set(vals), key=vals.count) if vals else None   # precio único más frecuente
     vig = _find_date(text)
@@ -883,6 +887,9 @@ def assemble(comb_petro, asf_petro, asf_repsol, comb_repsol, brent, prev):
 # Fuentes que no se pudieron actualizar en esta corrida (para avisar).
 FALLOS = []
 
+# URL del documento oficial vigente de cada fuente (para los botones de descarga).
+FUENTES = {}
+
 
 def notificar_fallos(fallos):
     """Avisa (Power Automate / SMTP, si están configurados) que una o más fuentes
@@ -1086,6 +1093,13 @@ def main():
         data.setdefault("meta", {})["avisos"] = [
             {"fuente": f["fuente"], "desde": f.get("desde")} for f in FALLOS
         ]
+
+    # URLs de los documentos oficiales vigentes (para los botones de descarga).
+    # Si una fuente falló, se conserva la URL de la corrida anterior.
+    fuentes = dict((prev.get("meta", {}) or {}).get("fuentes") or {})
+    fuentes.update(FUENTES)
+    fuentes["repsol_comb"] = REPSOL_FUEL_REPORT   # reporte dinámico (siempre fijo)
+    data.setdefault("meta", {})["fuentes"] = fuentes
 
     OUT.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
     log(f"OK -> {OUT}  (fecha_datos={data['meta']['fecha_datos']})")
