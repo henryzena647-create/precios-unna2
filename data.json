@@ -1,9 +1,9 @@
 {
   "meta": {
     "fecha_datos": "2026-12-29",
-    "generado": "2026-12-29T05:53",
+    "generado": "2026-12-29T19:37",
     "fuentes": {
-      "petro_comb": "https://www.petroperu.com.pe/Storage/tbl_listas_de_precio/fld_1177_Archivo_file/1760-a2Qh9Xz1Jq8Ph2P.pdf",
+      "petro_comb": "https://www.petroperu.com.pe/Storage/tbl_listas_de_precio/fld_1177_Archivo_file/1761-s2Kc3Zi6St2Gt6W.pdf",
       "petro_asf": "https://www.petroperu.com.pe/Storage/tbl_listas_de_precio/fld_1177_Archivo_file/1737-j1Vg2Wk1Xg7Bo4H.pdf",
       "repsol_asf": "https://www.repsol.pe/content/dam/repsol-paises/pe/asfaltos/Precio%20de%20Lista%20Asfaltos-%20Recosac%20101026.pdf",
       "repsol_comb": "https://relapasaa.cloudapp.repsol.com/Reportes/PrecioLima"
@@ -36,8 +36,8 @@
         {
           "planta": "Callao",
           "abastece": "Ancón (Lima)",
-          "diesel_uv": 15.0332,
-          "diesel_s50": 16.6026,
+          "diesel_uv": 15.7766,
+          "diesel_s50": 17.346,
           "gasohol_prem": 16.6899,
           "gasohol_reg": 15.4509,
           "glp_kg": 2.95
@@ -73,16 +73,16 @@
     },
     "repsol": {
       "lista": "PrecioLima (La Pampilla)",
-      "vigente_desde": "2026-12-22",
+      "vigente_desde": "2026-12-29",
       "nota": "Reporte oficial Repsol/RELAPASAA · Lima. Precio de lista con IGV (no incluye recargo FISE).",
       "plantas": [
         {
           "planta": "La Pampilla (Callao)",
           "abastece": "Ancón (Lima)",
-          "diesel_uv": 17.7708,
-          "diesel_s50": 17.7708,
+          "diesel_uv": 17.346,
+          "diesel_s50": 17.346,
           "gasohol_reg": 15.45092,
-          "gasohol_prem": 17.96432,
+          "gasohol_prem": 16.68992,
           "glp_kg": 2.4072
         }
       ]
@@ -393,7 +393,7 @@
           },
           {
             "fecha": "2026-12-29",
-            "valor": 15.0332
+            "valor": 15.7766
           }
         ]
       },
@@ -425,6 +425,10 @@
           {
             "fecha": "2026-12-22",
             "valor": 17.7708
+          },
+          {
+            "fecha": "2026-12-29",
+            "valor": 17.346
           }
         ]
       },
@@ -628,61 +632,61 @@
     "diesel_proj": [
       {
         "fecha": "2026-12-29",
-        "valor": 15.03
+        "valor": 15.78
       },
       {
         "fecha": "2027-01-15",
-        "valor": 15.03
+        "valor": 15.78
       },
       {
         "fecha": "2027-02-15",
-        "valor": 14.72
+        "valor": 15.45
       },
       {
         "fecha": "2027-03-15",
-        "valor": 14.41
+        "valor": 15.12
       },
       {
         "fecha": "2027-04-15",
-        "valor": 14.24
+        "valor": 14.94
       },
       {
         "fecha": "2027-05-15",
-        "valor": 14.07
+        "valor": 14.77
       },
       {
         "fecha": "2027-06-15",
-        "valor": 13.9
+        "valor": 14.59
       }
     ],
     "diesel_repsol_proj": [
       {
         "fecha": "2026-12-29",
-        "valor": 17.77
+        "valor": 17.35
       },
       {
         "fecha": "2027-01-15",
-        "valor": 17.77
+        "valor": 17.35
       },
       {
         "fecha": "2027-02-15",
-        "valor": 17.4
+        "valor": 16.99
       },
       {
         "fecha": "2027-03-15",
-        "valor": 17.03
+        "valor": 16.62
       },
       {
         "fecha": "2027-04-15",
-        "valor": 16.83
+        "valor": 16.43
       },
       {
         "fecha": "2027-05-15",
-        "valor": 16.63
+        "valor": 16.23
       },
       {
         "fecha": "2027-06-15",
-        "valor": 16.43
+        "valor": 16.04
       }
     ],
     "asfalto_proj": [
