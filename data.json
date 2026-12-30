@@ -1,9 +1,15 @@
 {
   "meta": {
-    "fecha_datos": "2026-12-29",
-    "generado": "2026-12-29T19:37",
+    "fecha_datos": "2026-12-30",
+    "generado": "2026-12-30T04:54",
+    "avisos": [
+      {
+        "fuente": "Petroperú combustible",
+        "desde": "2026-12-29"
+      }
+    ],
     "fuentes": {
-      "petro_comb": "https://www.petroperu.com.pe/Storage/tbl_listas_de_precio/fld_1177_Archivo_file/1761-s2Kc3Zi6St2Gt6W.pdf",
+      "petro_comb": "https://www.petroperu.com.pe/Storage/tbl_listas_de_precio/fld_1177_Archivo_file/1762-v7Pq7Ej0Hy3Rh2B.pdf",
       "petro_asf": "https://www.petroperu.com.pe/Storage/tbl_listas_de_precio/fld_1177_Archivo_file/1737-j1Vg2Wk1Xg7Bo4H.pdf",
       "repsol_asf": "https://www.repsol.pe/content/dam/repsol-paises/pe/asfaltos/Precio%20de%20Lista%20Asfaltos-%20Recosac%20101026.pdf",
       "repsol_comb": "https://relapasaa.cloudapp.repsol.com/Reportes/PrecioLima"
@@ -593,10 +599,10 @@
         "valor": 93.05
       }
     ],
-    "corte": "2026-12-29",
+    "corte": "2026-12-30",
     "brent_proj": [
       {
-        "fecha": "2026-12-29",
+        "fecha": "2026-12-30",
         "valor": 93.05
       },
       {
@@ -631,7 +637,7 @@
     },
     "diesel_proj": [
       {
-        "fecha": "2026-12-29",
+        "fecha": "2026-12-30",
         "valor": 15.78
       },
       {
@@ -661,7 +667,7 @@
     ],
     "diesel_repsol_proj": [
       {
-        "fecha": "2026-12-29",
+        "fecha": "2026-12-30",
         "valor": 17.35
       },
       {
@@ -691,7 +697,7 @@
     ],
     "asfalto_proj": [
       {
-        "fecha": "2026-12-29",
+        "fecha": "2026-12-30",
         "valor": 17.14
       },
       {
@@ -721,7 +727,7 @@
     ],
     "asfalto_repsol_proj": [
       {
-        "fecha": "2026-12-29",
+        "fecha": "2026-12-30",
         "valor": 17.14
       },
       {
