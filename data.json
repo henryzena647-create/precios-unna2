@@ -1,7 +1,7 @@
 {
   "meta": {
-    "fecha_datos": "2026-12-30",
-    "generado": "2026-12-30T19:01",
+    "fecha_datos": "2026-12-31",
+    "generado": "2026-12-31T04:58",
     "avisos": [
       {
         "fuente": "Petroperú combustible",
@@ -599,10 +599,10 @@
         "valor": 88.09
       }
     ],
-    "corte": "2026-12-30",
+    "corte": "2026-12-31",
     "brent_proj": [
       {
-        "fecha": "2026-12-30",
+        "fecha": "2026-12-31",
         "valor": 88.09
       },
       {
@@ -637,7 +637,7 @@
     },
     "diesel_proj": [
       {
-        "fecha": "2026-12-30",
+        "fecha": "2026-12-31",
         "valor": 15.78
       },
       {
@@ -667,7 +667,7 @@
     ],
     "diesel_repsol_proj": [
       {
-        "fecha": "2026-12-30",
+        "fecha": "2026-12-31",
         "valor": 17.35
       },
       {
@@ -697,7 +697,7 @@
     ],
     "asfalto_proj": [
       {
-        "fecha": "2026-12-30",
+        "fecha": "2026-12-31",
         "valor": 17.14
       },
       {
@@ -727,7 +727,7 @@
     ],
     "asfalto_repsol_proj": [
       {
-        "fecha": "2026-12-30",
+        "fecha": "2026-12-31",
         "valor": 17.14
       },
       {

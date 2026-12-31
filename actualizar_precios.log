@@ -5853,3 +5853,19 @@ Posible cambio de formato en la web de origen. Revisar el scraper.
 
 Posible cambio de formato en la web de origen. Revisar el scraper.
 2026-12-30T19:01:41  Sin cambios de precio respecto a la corrida anterior.
+2026-12-31T04:56:59  Petroperú combustible: https://www.petroperu.com.pe/Storage/tbl_listas_de_precio/fld_1177_Archivo_file/1762-v7Pq7Ej0Hy3Rh2B.pdf
+2026-12-31T04:57:00  [AVISO] Petroperú combustible falló: Petroperú combustible: no se pudo leer la tabla USO INTERNO S-50 (¿cambió el formato del PDF?). Se conserva el último valor conocido.
+2026-12-31T04:57:03  Petroperú asfalto: https://www.petroperu.com.pe/Storage/tbl_listas_de_precio/fld_1177_Archivo_file/1737-j1Vg2Wk1Xg7Bo4H.pdf
+2026-12-31T04:57:16  Repsol asfalto: https://www.repsol.pe/content/dam/repsol-paises/pe/asfaltos/Precio%20de%20Lista%20Asfaltos-%20Recosac%20101026.pdf
+2026-12-31T04:57:30  Repsol combustible: diesel_uv=17.346 gasohol_reg=15.45092 prem=16.68992 glp=2.4072
+2026-12-31T04:57:42  [BRENT] EIA RBRTE spot = 88.09 (2026-12-29)
+2026-12-31T04:58:46  [BRENT] EIA RBRTE mensual: 12 meses (2025-12 → 2026-11)
+2026-12-31T04:58:46  [CALIB] diésel e=0.89 (R2=0.54, n=11) · asfalto e=0.49 (R2=0.62, n=11)
+2026-12-31T04:58:46  OK -> /home/runner/work/precios-unna2/precios-unna2/data.json  (fecha_datos=2026-12-31)
+2026-12-31T04:58:46  [AVISO FUENTES]
+[2026-12-31T04:58] No se pudieron actualizar estas fuentes (se conservó el último valor conocido):
+
+  - Petroperú combustible: Petroperú combustible: no se pudo leer la tabla USO INTERNO S-50 (¿cambió el formato del PDF?)
+
+Posible cambio de formato en la web de origen. Revisar el scraper.
+2026-12-31T04:58:46  Sin cambios de precio respecto a la corrida anterior.
