@@ -332,43 +332,64 @@ def _parse_glp(tables):
 # =====================================================================
 #  1) PETROPERÚ COMBUSTIBLE  (tabla uso interno S-50, por planta)
 # =====================================================================
+def _es_lista_vehicular(up):
+    """True si el texto del PDF corresponde a la LISTA DE PRECIOS DE COMBUSTIBLES
+    vehicular (diésel/gasohol): trae GASOHOL y un código COMB-#### (con guion),
+    y NO es la lista de combustibles marinos (COMBMAR) ni otra."""
+    return ("GASOHOL" in up and re.search(r"\bCOMB-\d+-\d+", up) is not None
+            and "COMBMAR" not in up and "COMBUSTIBLES MARINOS" not in up)
+
+
 def scrape_petro_comb():
     html = render_html(PETRO_LISTAS_PAGE)          # vista "Automotriz" por defecto
     pdfs = _petro_price_pdfs(html)
     if not pdfs:
         raise RuntimeError("No se hallaron PDF de LISTA DE PRECIOS de combustible en Petroperú")
-    latest = pdfs[0]                               # el de mayor número = más reciente
-    log(f"Petroperú combustible: {latest}")
-    FUENTES["petro_comb"] = latest
-    raw = download_pdf(latest)
-    text = pdf_text(raw)
 
-    # Tabla USO INTERNO S-50 (ADDENDUM N°1), leída por celdas y mapeada por nombre
-    # de columna (ver _parse_uso_interno).
-    tables = _pdf_tables(raw)
-    plantas = _parse_uso_interno(tables)
+    # OJO: el PDF de mayor número NO siempre es la lista vehicular. Petroperú publica
+    # en la misma página otras listas (combustibles marinos COMBMAR, GLP, etc.) que
+    # pueden tener un número mayor. Se prueban los candidatos del más nuevo al más
+    # viejo y se toma la primera lista vehicular real y legible.
+    ultimo_err = "sin candidatos"
+    for cand in pdfs[:8]:
+        try:
+            raw = download_pdf(cand)
+            text = pdf_text(raw)
+        except Exception as e:
+            ultimo_err = f"descarga falló: {e}"
+            continue
+        if not _es_lista_vehicular(text.upper()):
+            continue  # marinos, asfalto, GLP u otra lista: no es la vehicular
 
-    # GLP (S/kg) best-effort desde la tabla nacional (en Ancón suele venir en blanco)
-    glp = _parse_glp(tables)
-    for p in plantas:
-        if p.get("glp_kg") is None:
-            p["glp_kg"] = glp.get(p["planta"].upper())
+        tables = _pdf_tables(raw)
+        plantas = _parse_uso_interno(tables)
+        if not plantas:
+            ultimo_err = "lista vehicular hallada pero no se pudo leer la tabla USO INTERNO S-50"
+            continue
 
-    # dedup por planta
-    seen, uniq = set(), []
-    for p in plantas:
-        if p["planta"] not in seen:
-            seen.add(p["planta"]); uniq.append(p)
+        # GLP (S/kg) best-effort desde la tabla nacional (en Ancón suele venir en blanco)
+        glp = _parse_glp(tables)
+        for p in plantas:
+            if p.get("glp_kg") is None:
+                p["glp_kg"] = glp.get(p["planta"].upper())
 
-    lista = _find_code(text, r"COMB-\d+-\d+")
-    mv = re.search(r"VIGENCIA A PARTIR DEL\s*(\d{1,2})[./](\d{1,2})[./](\d{4})", text.upper())
-    vig = f"{mv.group(3)}-{int(mv.group(2)):02d}-{int(mv.group(1)):02d}" if mv else _find_date(text)
+        # dedup por planta
+        seen, uniq = set(), []
+        for p in plantas:
+            if p["planta"] not in seen:
+                seen.add(p["planta"]); uniq.append(p)
 
-    if not uniq:
-        # No publicar vacío: que with_fallback conserve el último valor conocido.
-        raise RuntimeError("Petroperú combustible: no se pudo leer la tabla USO INTERNO S-50 "
-                           "(¿cambió el formato del PDF?)")
-    return {"lista": lista or "COMB", "vigente_desde": vig, "plantas": uniq}
+        lista = _find_code(text, r"COMB-\d+-\d+")
+        mv = re.search(r"VIGENCIA A PARTIR DEL\s*(\d{1,2})[./](\d{1,2})[./](\d{4})", text.upper())
+        vig = f"{mv.group(3)}-{int(mv.group(2)):02d}-{int(mv.group(1)):02d}" if mv else _find_date(text)
+
+        log(f"Petroperú combustible: {cand} ({lista or 'COMB'})")
+        FUENTES["petro_comb"] = cand
+        return {"lista": lista or "COMB", "vigente_desde": vig, "plantas": uniq}
+
+    # No publicar vacío: que with_fallback conserve el último valor conocido.
+    raise RuntimeError("Petroperú combustible: no se encontró una lista vehicular legible "
+                       f"entre los PDF recientes ({ultimo_err})")
 
 
 # =====================================================================
