@@ -1,7 +1,7 @@
 {
   "meta": {
-    "fecha_datos": "2026-12-31",
-    "generado": "2026-12-31T19:30",
+    "fecha_datos": "2027-01-01",
+    "generado": "2027-01-01T05:19",
     "fuentes": {
       "petro_comb": "https://www.petroperu.com.pe/Storage/tbl_listas_de_precio/fld_1177_Archivo_file/1761-s2Kc3Zi6St2Gt6W.pdf",
       "petro_asf": "https://www.petroperu.com.pe/Storage/tbl_listas_de_precio/fld_1177_Archivo_file/1737-j1Vg2Wk1Xg7Bo4H.pdf",
@@ -593,34 +593,34 @@
         "valor": 88.09
       }
     ],
-    "corte": "2026-12-31",
+    "corte": "2027-01-01",
     "brent_proj": [
       {
-        "fecha": "2026-12-31",
-        "valor": 88.09
-      },
-      {
-        "fecha": "2027-01-15",
+        "fecha": "2027-01-01",
         "valor": 88.09
       },
       {
         "fecha": "2027-02-15",
-        "valor": 86.74
+        "valor": 88.09
       },
       {
         "fecha": "2027-03-15",
-        "valor": 85.39
+        "valor": 86.74
       },
       {
         "fecha": "2027-04-15",
-        "valor": 85.05
+        "valor": 85.39
       },
       {
         "fecha": "2027-05-15",
-        "valor": 84.7
+        "valor": 85.05
       },
       {
         "fecha": "2027-06-15",
+        "valor": 84.7
+      },
+      {
+        "fecha": "2027-07-15",
         "valor": 84.35
       }
     ],
@@ -631,121 +631,121 @@
     },
     "diesel_proj": [
       {
-        "fecha": "2026-12-31",
-        "valor": 15.78
-      },
-      {
-        "fecha": "2027-01-15",
+        "fecha": "2027-01-01",
         "valor": 15.78
       },
       {
         "fecha": "2027-02-15",
-        "valor": 15.56
+        "valor": 15.78
       },
       {
         "fecha": "2027-03-15",
-        "valor": 15.35
+        "valor": 15.56
       },
       {
         "fecha": "2027-04-15",
-        "valor": 15.29
+        "valor": 15.35
       },
       {
         "fecha": "2027-05-15",
-        "valor": 15.24
+        "valor": 15.29
       },
       {
         "fecha": "2027-06-15",
+        "valor": 15.24
+      },
+      {
+        "fecha": "2027-07-15",
         "valor": 15.18
       }
     ],
     "diesel_repsol_proj": [
       {
-        "fecha": "2026-12-31",
-        "valor": 17.35
-      },
-      {
-        "fecha": "2027-01-15",
+        "fecha": "2027-01-01",
         "valor": 17.35
       },
       {
         "fecha": "2027-02-15",
-        "valor": 17.11
+        "valor": 17.35
       },
       {
         "fecha": "2027-03-15",
-        "valor": 16.87
+        "valor": 17.11
       },
       {
         "fecha": "2027-04-15",
-        "valor": 16.81
+        "valor": 16.87
       },
       {
         "fecha": "2027-05-15",
-        "valor": 16.75
+        "valor": 16.81
       },
       {
         "fecha": "2027-06-15",
+        "valor": 16.75
+      },
+      {
+        "fecha": "2027-07-15",
         "valor": 16.69
       }
     ],
     "asfalto_proj": [
       {
-        "fecha": "2026-12-31",
-        "valor": 17.14
-      },
-      {
-        "fecha": "2027-01-15",
+        "fecha": "2027-01-01",
         "valor": 17.14
       },
       {
         "fecha": "2027-02-15",
-        "valor": 17.01
+        "valor": 17.14
       },
       {
         "fecha": "2027-03-15",
-        "valor": 16.88
+        "valor": 17.01
       },
       {
         "fecha": "2027-04-15",
-        "valor": 16.85
+        "valor": 16.88
       },
       {
         "fecha": "2027-05-15",
-        "valor": 16.82
+        "valor": 16.85
       },
       {
         "fecha": "2027-06-15",
+        "valor": 16.82
+      },
+      {
+        "fecha": "2027-07-15",
         "valor": 16.78
       }
     ],
     "asfalto_repsol_proj": [
       {
-        "fecha": "2026-12-31",
-        "valor": 17.14
-      },
-      {
-        "fecha": "2027-01-15",
+        "fecha": "2027-01-01",
         "valor": 17.14
       },
       {
         "fecha": "2027-02-15",
-        "valor": 17.01
+        "valor": 17.14
       },
       {
         "fecha": "2027-03-15",
-        "valor": 16.88
+        "valor": 17.01
       },
       {
         "fecha": "2027-04-15",
-        "valor": 16.85
+        "valor": 16.88
       },
       {
         "fecha": "2027-05-15",
-        "valor": 16.82
+        "valor": 16.85
       },
       {
         "fecha": "2027-06-15",
+        "valor": 16.82
+      },
+      {
+        "fecha": "2027-07-15",
         "valor": 16.78
       }
     ]
