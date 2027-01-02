@@ -1,9 +1,9 @@
 {
   "meta": {
-    "fecha_datos": "2027-01-01",
-    "generado": "2027-01-01T19:26",
+    "fecha_datos": "2027-01-02",
+    "generado": "2027-01-02T04:48",
     "fuentes": {
-      "petro_comb": "https://www.petroperu.com.pe/Storage/tbl_listas_de_precio/fld_1177_Archivo_file/1761-s2Kc3Zi6St2Gt6W.pdf",
+      "petro_comb": "https://www.petroperu.com.pe/Storage/tbl_listas_de_precio/fld_1177_Archivo_file/1763-m8Rb0Rl8Vy2Kz9E.pdf",
       "petro_asf": "https://www.petroperu.com.pe/Storage/tbl_listas_de_precio/fld_1177_Archivo_file/1737-j1Vg2Wk1Xg7Bo4H.pdf",
       "repsol_asf": "https://www.repsol.pe/content/dam/repsol-paises/pe/asfaltos/Precio%20de%20Lista%20Asfaltos-%20Recosac%20101026.pdf",
       "repsol_comb": "https://relapasaa.cloudapp.repsol.com/Reportes/PrecioLima"
@@ -12,8 +12,8 @@
   "combustible": {
     "unidad": "S/ galón · con impuestos (sin FISE ni descuentos) · uso interno S-50",
     "petroperu": {
-      "lista": "COMB-92-2026",
-      "vigente_desde": "2026-12-29",
+      "lista": "COMB-93-2026",
+      "vigente_desde": "2027-01-01",
       "plantas": [
         {
           "planta": "Talara",
@@ -593,10 +593,10 @@
         "valor": 88.09
       }
     ],
-    "corte": "2027-01-01",
+    "corte": "2027-01-02",
     "brent_proj": [
       {
-        "fecha": "2027-01-01",
+        "fecha": "2027-01-02",
         "valor": 88.09
       },
       {
@@ -631,7 +631,7 @@
     },
     "diesel_proj": [
       {
-        "fecha": "2027-01-01",
+        "fecha": "2027-01-02",
         "valor": 15.78
       },
       {
@@ -661,7 +661,7 @@
     ],
     "diesel_repsol_proj": [
       {
-        "fecha": "2027-01-01",
+        "fecha": "2027-01-02",
         "valor": 17.35
       },
       {
@@ -691,7 +691,7 @@
     ],
     "asfalto_proj": [
       {
-        "fecha": "2027-01-01",
+        "fecha": "2027-01-02",
         "valor": 17.14
       },
       {
@@ -721,7 +721,7 @@
     ],
     "asfalto_repsol_proj": [
       {
-        "fecha": "2027-01-01",
+        "fecha": "2027-01-02",
         "valor": 17.14
       },
       {
